@@ -17,6 +17,8 @@ static class Program
     {
         var errors = new List<string>();
         var app = new App();
+        // Loads Themes/Dark.xaml and Styles.xaml. Does not call OnStartup.
+        app.InitializeComponent();
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         app.DispatcherUnhandledException += (_, e) =>
         {
@@ -57,6 +59,8 @@ static class Program
         catch (Exception ex)
         {
             Console.WriteLine("FAIL  " + ex.GetType().Name + ": " + ex.Message);
+            for (var inner = ex.InnerException; inner != null; inner = inner.InnerException)
+                Console.WriteLine("  " + inner.GetType().Name + ": " + inner.Message);
             code = 1;
         }
         finally
