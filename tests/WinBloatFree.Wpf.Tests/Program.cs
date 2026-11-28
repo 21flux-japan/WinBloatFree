@@ -1,12 +1,11 @@
 using System.IO;
 using System.Windows;
-using System.Windows.Threading;
 using WinBloatFree;
 using WinBloatFree.Core;
 
 namespace WinBloatFree.Wpf.Tests;
 
-// Opens the real main window with a fake PC, in English and Japanese, and
+// Loads the main window with a fake PC, in English and Japanese, and
 // fails if a binding throws (for example a TwoWay binding to a read-only
 // UiText property). This would have failed on v0.1.5.
 
@@ -35,17 +34,28 @@ static class Program
             foreach (var lang in new[] { "en", "ja" })
             {
                 Console.WriteLine("Loading MainWindow (" + lang + ")...");
+                Console.Out.Flush();
                 // Re-apply after the view model constructor, which loads the saved language.
                 var vm = new MainViewModel(new StubSystem(), catalog, new HistoryStore(dir));
                 Loc.Initialize(lang, lang);
+                Console.WriteLine("  view model ready");
+                Console.Out.Flush();
 
-                var win = new MainWindow { DataContext = vm };
-                win.ShowInTaskbar = false;
-                win.ShowActivated = false;
-                win.WindowState = WindowState.Minimized;
-                win.Show();
+                // Do not Show(): on a CI runner that can hang waiting for a window station.
+                // Setting DataContext and measuring is enough for bindings to resolve,
+                // including the TwoWay-on-read-only crash from v0.1.5.
+                var win = new MainWindow();
+                Console.WriteLine("  window constructed");
+                Console.Out.Flush();
+                win.DataContext = vm;
+                win.Width = 1280;
+                win.Height = 800;
+                win.ApplyTemplate();
+                win.Measure(new Size(1280, 800));
+                win.Arrange(new Rect(0, 0, 1280, 800));
                 win.UpdateLayout();
-                PumpUntil(win.Dispatcher, DispatcherPriority.Loaded, TimeSpan.FromSeconds(20));
+                Console.WriteLine("  layout done");
+                Console.Out.Flush();
 
                 if (errors.Count > 0)
                 {
@@ -72,31 +82,6 @@ static class Program
             try { app.Shutdown(); } catch (InvalidOperationException) { }
         }
         return code;
-    }
-
-    // Dispatcher.Invoke(ApplicationIdle) can hang: this thread is the dispatcher,
-    // and a live WPF window may never go fully idle. Pump through Loaded instead,
-    // which is enough for bindings to resolve, and time out if it does not.
-    static void PumpUntil(Dispatcher dispatcher, DispatcherPriority priority, TimeSpan timeout)
-    {
-        var done = false;
-        var frame = new DispatcherFrame();
-        dispatcher.BeginInvoke(priority, () =>
-        {
-            done = true;
-            frame.Continue = false;
-        });
-        var timer = new DispatcherTimer(DispatcherPriority.Send, dispatcher) { Interval = timeout };
-        timer.Tick += (_, _) =>
-        {
-            timer.Stop();
-            frame.Continue = false;
-        };
-        timer.Start();
-        Dispatcher.PushFrame(frame);
-        timer.Stop();
-        if (!done)
-            throw new TimeoutException("Dispatcher did not reach " + priority + " within " + timeout + ".");
     }
 }
 
