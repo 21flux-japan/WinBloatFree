@@ -8,17 +8,22 @@ namespace WinBloatFree.Wpf.Tests;
 // Loads the main window with a fake PC, in English and Japanese, and
 // fails if a binding throws (for example a TwoWay binding to a read-only
 // UiText property). This would have failed on v0.1.5.
+// Also checks that a fatal startup exception shows a message once and
+// shuts the process down, which would have caught the v0.1.5 leftover process.
 
 static class Program
 {
     [STAThread]
     static int Main()
     {
+        var shown = new List<string>();
+        var exits = new List<int>();
+        App.ShowFatalMessage = msg => shown.Add(msg);
+        App.ExitProcess = code => exits.Add(code);
+
         var errors = new List<string>();
         Console.WriteLine("Creating Application...");
         var app = new App();
-        // Loads Themes/Dark.xaml and Styles.xaml. Does not call OnStartup.
-        app.InitializeComponent();
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         app.DispatcherUnhandledException += (_, e) =>
         {
@@ -67,6 +72,29 @@ static class Program
                 win.Close();
             }
             Console.WriteLine("WPF binding smoke tests passed");
+
+            shown.Clear();
+            exits.Clear();
+            var crash = new InvalidOperationException("A TwoWay or OneWayToSource binding cannot work on the read-only property 'HistorySavedIn'");
+            App.Die(crash, 1);
+            App.Die(new InvalidOperationException("second error should not be shown"), 1);
+            if (shown.Count != 1)
+            {
+                Console.WriteLine("FAIL  fatal error should show a message once, shown " + shown.Count);
+                return 1;
+            }
+            if (shown[0].IndexOf("HistorySavedIn", StringComparison.Ordinal) < 0)
+            {
+                Console.WriteLine("FAIL  fatal message was missing the exception text: " + shown[0]);
+                return 1;
+            }
+            if (exits.Count == 0 || exits[0] != 1 || App.LastShutdownCode != 1)
+            {
+                Console.WriteLine("FAIL  fatal error should shut down and exit with a nonzero code");
+                return 1;
+            }
+            Console.WriteLine("  ok    Fatal exception shuts the app down");
+            Console.WriteLine("WPF tests passed");
             code = 0;
         }
         catch (Exception ex)

@@ -712,6 +712,8 @@
                     <TextBlock Text="{Binding AboutBody}" Style="{StaticResource Body2}" Margin="0,12,0,0" />
                     <TextBlock Text="{Binding AboutVersion}" Style="{StaticResource Caption}" Margin="0,16,0,0" />
                     <TextBlock Text="{Binding AboutLicense}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                    <Button Style="{StaticResource LinkBtn}" Content="{Binding Ui.AboutDonate, Mode=OneWay}" Margin="-8,8,0,0" HorizontalAlignment="Left"
+                            Command="{Binding OpenSiteCommand}" ToolTip="{x:Static local:MainViewModel.SiteUrl}" />
                     <Button Style="{StaticResource LinkBtn}" Content="{Binding Ui.BtnSource, Mode=OneWay}" Margin="-8,4,0,0" HorizontalAlignment="Left"
                             Command="{Binding OpenRepoCommand}" ToolTip="{x:Static local:MainViewModel.RepoUrl}" />
                     <Button Style="{StaticResource BtnPrimary}" Content="{Binding Ui.BtnClose, Mode=OneWay}" HorizontalAlignment="Right" MinWidth="110" Margin="0,16,0,0"

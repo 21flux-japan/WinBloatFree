@@ -11,8 +11,9 @@ namespace WinBloatFree;
 
 public sealed class MainViewModel : Observable
 {
-    public const string AppVersion = "0.1.6";
+    public const string AppVersion = "0.1.7";
     public const string RepoUrl = "https://github.com/21flux-japan/WinBloatFree";
+    public const string SiteUrl = About.SiteUrl;
 
     readonly TweakCatalog _catalog;
     readonly ISystemAccess _sys;
@@ -67,6 +68,7 @@ public sealed class MainViewModel : Observable
         ConfirmCancelCommand = new RelayCommand(() => CompleteConfirm(false));
         RestartNowCommand = new RelayCommand(AskRestart, () => !IsBusy && IsResultDone && ResultNeedsRestart);
         OpenRepoCommand = new RelayCommand(() => OpenUrl(RepoUrl));
+        OpenSiteCommand = new RelayCommand(() => OpenUrl(SiteUrl));
         OpenIssuesCommand = new RelayCommand(() => OpenUrl(RepoUrl + "/issues"));
         OpenAboutCommand = new RelayCommand(() => IsAboutOpen = true);
         CloseAboutCommand = new RelayCommand(() => IsAboutOpen = false);
@@ -894,6 +896,7 @@ public sealed class MainViewModel : Observable
     public ICommand ConfirmOkCommand { get; }
     public ICommand ConfirmCancelCommand { get; }
     public ICommand OpenRepoCommand { get; }
+    public ICommand OpenSiteCommand { get; }
     public ICommand OpenIssuesCommand { get; }
     public ICommand OpenHistoryFolderCommand { get; }
     public ICommand OpenAboutCommand { get; }

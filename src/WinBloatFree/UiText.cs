@@ -11,6 +11,7 @@ public sealed class UiText : Observable
     public string NavTagline => Loc.Get("nav.tagline");
     public string BtnAbout => Loc.Get("btn.about");
     public string BtnSource => Loc.Get("btn.source");
+    public string AboutDonate => Loc.Get("about.donate");
     public string BtnIssue => Loc.Get("btn.issue");
     public string LabelPreset => Loc.Get("label.preset");
     public string PresetRecommended => Loc.Get("preset.recommended");

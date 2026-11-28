@@ -124,6 +124,7 @@
   "confirm.restartTitle": "Restart now?",
   "confirm.restartBody": "Save your work in other apps first.",
   "result.restartFailed": "Windows could not be restarted: {0} You can restart from the Start menu.",
+  "about.donate": "Read more or donate",
   "about.license": "Open source under the MIT license",
   "about.version": "Version {0}",
   "about.title": "Made by 21 FLUX",

@@ -124,6 +124,7 @@
   "confirm.restartTitle": "今すぐ再起動しますか？",
   "confirm.restartBody": "先に、ほかのアプリで作業中の内容を保存してください。",
   "result.restartFailed": "Windows を再起動できませんでした: {0} スタート メニューから再起動できます。",
+  "about.donate": "詳細・寄付",
   "about.license": "MIT ライセンスのオープンソースです",
   "about.version": "バージョン {0}",
   "about.title": "Made by 21 FLUX",

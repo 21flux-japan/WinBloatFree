@@ -17,6 +17,8 @@ WinBloatFree puts that choice back in your hands. Every change is optional, show
 
 Made by 21 FLUX in Okinawa. Small, simple software that does one job well.
 
+[Read more or donate](https://winbloatfree.21flux.com/)
+
 > **Use at your own risk.** WinBloatFree changes system settings, services and installed apps. It is tested with care, but every PC is different. Prefer a System Restore point when the box is available, read the explanation of each change, and use Undo / History if something does not work the way you want. The software comes with no warranty (see [LICENSE](LICENSE)).
 
 

@@ -588,6 +588,8 @@ static class Tests
         var readme = Lines(File.ReadAllText(Path.Combine(FindRoot(), "README.md")));
         Assert.True(readme.Contains(About.Title), "README has the heading");
         Assert.True(readme.Contains(Lines(About.Body)), "README has the same wording");
+        Assert.True(readme.Contains(About.DonateLabel), "README has the donate link label");
+        Assert.True(readme.Contains(About.SiteUrl), "README has the site URL");
     }
 
     public static void DetectAllMatchesSequentialAndLoadsAppxOnce()
