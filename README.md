@@ -5,7 +5,7 @@ A small, portable Windows 10 and 11 tool that turns off telemetry, ads, suggesti
 - One `.exe`. No installer, nothing to set up.
 - Works offline. The app makes no network calls of any kind.
 - No telemetry, no accounts, no ads, no tracking.
-- No scripts are downloaded or run. All logic is in C# and uses Windows APIs directly.
+- The app does not download or run scripts. All of its logic is in C# and uses Windows APIs directly.
 - Every change is saved before it is made and can be undone from Undo / History.
 - Open source under the MIT license.
 
@@ -18,6 +18,23 @@ WinBloatFree puts that choice back in your hands. Every change is optional, show
 Made by 21 FLUX in Okinawa. Small, simple software that does one job well.
 
 > **Use at your own risk.** WinBloatFree changes system settings, services and installed apps. It is tested with care, but every PC is different. Prefer a System Restore point when the box is available, read the explanation of each change, and use Undo / History if something does not work the way you want. The software comes with no warranty (see [LICENSE](LICENSE)).
+
+
+## Download
+
+Download `WinBloatFree.exe` from the [releases page](https://github.com/21flux-japan/WinBloatFree/releases) and run it. Windows will ask for administrator rights. There is no installer.
+
+Or, in PowerShell run as administrator:
+
+```
+irm https://winbloatfree.21flux.com/install.ps1 | iex
+```
+
+That command loads `install.ps1` from the 21 FLUX site. The script then gets the newest GitHub release (including test versions), checks it against the published SHA256 file, and starts the exe. The script source is in this repository ([`install.ps1`](install.ps1)). If you prefer to load it from GitHub:
+
+```
+irm https://raw.githubusercontent.com/21flux-japan/WinBloatFree/main/install.ps1 | iex
+```
 
 ## How it works
 

@@ -11,7 +11,7 @@ namespace WinBloatFree;
 
 public sealed class MainViewModel : Observable
 {
-    public const string AppVersion = "0.1.4";
+    public const string AppVersion = "0.1.5";
     public const string RepoUrl = "https://github.com/21flux-japan/WinBloatFree";
 
     readonly TweakCatalog _catalog;

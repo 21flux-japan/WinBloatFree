@@ -30,6 +30,17 @@ jobs:
       - name: Test the engine
         run: dotnet run --project tests/WinBloatFree.Core.Tests -c Release
 
+      - name: Parse install.ps1
+        shell: pwsh
+        run: |
+          $errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path install.ps1), [ref]$null, [ref]$errors)
+          if ($errors -and $errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host $_.ToString() }
+            throw "install.ps1 has $($errors.Count) parse error(s)"
+          }
+          Write-Host "install.ps1 parsed cleanly."
+
       - name: Publish portable exe
         run: dotnet publish src/WinBloatFree -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:ContinuousIntegrationBuild=true -o artifacts/publish
 
