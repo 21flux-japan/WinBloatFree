@@ -776,6 +776,47 @@ static class Tests
         }
     }
 
+    public static void XamlUiTextBindingsAreOneWay()
+    {
+        var root = FindRoot();
+        var files = Directory.GetFiles(Path.Combine(root, "src", "WinBloatFree"), "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .ToList();
+        Assert.True(files.Count > 0, "XAML files");
+        var ui = new System.Text.RegularExpressions.Regex(@"\{Binding\s+(Ui\.[^}]+)\}");
+        var runText = new System.Text.RegularExpressions.Regex(@"<Run\b[^>]*\bText\s*=\s*""\{Binding\s+([^}]+)\}""");
+        var twoWayDefault = new System.Text.RegularExpressions.Regex(
+            @"<(Run|TextBox|PasswordBox|ComboBox|Slider|ProgressBar|ScrollBar|DatePicker|Calendar)\b[^>]*(?:Text|Value|SelectedDate)\s*=\s*""\{Binding\s+(Ui\.[^}]+)\}""");
+        int uiCount = 0;
+        var problems = new List<string>();
+        foreach (var f in files)
+        {
+            var text = File.ReadAllText(f);
+            var name = Path.GetRelativePath(root, f);
+            foreach (System.Text.RegularExpressions.Match m in ui.Matches(text))
+            {
+                uiCount++;
+                var body = m.Groups[1].Value;
+                if (!(body.Contains("Mode=OneWay") || body.Contains("Mode=OneTime")))
+                    problems.Add($"{name}: {{Binding {body}}} must set Mode=OneWay (UiText properties are read-only)");
+            }
+            foreach (System.Text.RegularExpressions.Match m in runText.Matches(text))
+            {
+                var body = m.Groups[1].Value;
+                if (!(body.Contains("Mode=OneWay") || body.Contains("Mode=OneTime") || body.Contains("Mode=OneWayToSource")))
+                    problems.Add($"{name}: Run.Text {{Binding {body}}} defaults to TwoWay and must set Mode=OneWay");
+            }
+            foreach (System.Text.RegularExpressions.Match m in twoWayDefault.Matches(text))
+            {
+                var body = m.Groups[2].Value;
+                if (!(body.Contains("Mode=OneWay") || body.Contains("Mode=OneTime")))
+                    problems.Add($"{name}: {m.Groups[1].Value} binds to read-only UiText without Mode=OneWay ({{Binding {body}}})");
+            }
+        }
+        Assert.True(uiCount > 0, "expected UiText bindings in XAML");
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
     static string FindRoot()
 
 

@@ -13,15 +13,15 @@
     <AssemblyName>WinBloatFree</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>0.1.5</Version>
+    <Version>0.1.6</Version>
     <Product>WinBloatFree</Product>
     <Company>21 FLUX</Company>
     <Copyright>Copyright (c) 2026 Michael (21 FLUX). MIT License.</Copyright>
     <Description>Portable tool to turn off telemetry, ads and bloat in Windows 10 and 11.</Description>
 
-    <!-- Portable single exe: no installer, no runtime needed on the PC. -->
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
+    <!-- Portable single exe: no installer, no runtime needed on the PC.
+         RuntimeIdentifier and SelfContained are passed to `dotnet publish`
+         (see the README and CI) so test projects can reference this app. -->
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>

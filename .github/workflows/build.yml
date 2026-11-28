@@ -41,6 +41,9 @@ jobs:
           }
           Write-Host "install.ps1 parsed cleanly."
 
+      - name: Load the main window and resolve bindings
+        run: dotnet run --project tests/WinBloatFree.Wpf.Tests -c Release
+
       - name: Publish portable exe
         run: dotnet publish src/WinBloatFree -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:ContinuousIntegrationBuild=true -o artifacts/publish
 
