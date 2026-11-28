@@ -42,6 +42,7 @@ jobs:
           Write-Host "install.ps1 parsed cleanly."
 
       - name: Load the main window and resolve bindings
+        timeout-minutes: 2
         run: dotnet run --project tests/WinBloatFree.Wpf.Tests -c Release
 
       - name: Publish portable exe

@@ -16,6 +16,7 @@ static class Program
     static int Main()
     {
         var errors = new List<string>();
+        Console.WriteLine("Creating Application...");
         var app = new App();
         // Loads Themes/Dark.xaml and Styles.xaml. Does not call OnStartup.
         app.InitializeComponent();
@@ -33,16 +34,18 @@ static class Program
         {
             foreach (var lang in new[] { "en", "ja" })
             {
-                Loc.Initialize(lang, lang);
+                Console.WriteLine("Loading MainWindow (" + lang + ")...");
+                // Re-apply after the view model constructor, which loads the saved language.
                 var vm = new MainViewModel(new StubSystem(), catalog, new HistoryStore(dir));
-                if (vm.LanguagePreference != lang) vm.LanguagePreference = lang;
+                Loc.Initialize(lang, lang);
 
                 var win = new MainWindow { DataContext = vm };
                 win.ShowInTaskbar = false;
+                win.ShowActivated = false;
                 win.WindowState = WindowState.Minimized;
                 win.Show();
                 win.UpdateLayout();
-                app.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                PumpUntil(win.Dispatcher, DispatcherPriority.Loaded, TimeSpan.FromSeconds(20));
 
                 if (errors.Count > 0)
                 {
@@ -69,6 +72,31 @@ static class Program
             try { app.Shutdown(); } catch (InvalidOperationException) { }
         }
         return code;
+    }
+
+    // Dispatcher.Invoke(ApplicationIdle) can hang: this thread is the dispatcher,
+    // and a live WPF window may never go fully idle. Pump through Loaded instead,
+    // which is enough for bindings to resolve, and time out if it does not.
+    static void PumpUntil(Dispatcher dispatcher, DispatcherPriority priority, TimeSpan timeout)
+    {
+        var done = false;
+        var frame = new DispatcherFrame();
+        dispatcher.BeginInvoke(priority, () =>
+        {
+            done = true;
+            frame.Continue = false;
+        });
+        var timer = new DispatcherTimer(DispatcherPriority.Send, dispatcher) { Interval = timeout };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            frame.Continue = false;
+        };
+        timer.Start();
+        Dispatcher.PushFrame(frame);
+        timer.Stop();
+        if (!done)
+            throw new TimeoutException("Dispatcher did not reach " + priority + " within " + timeout + ".");
     }
 }
 
