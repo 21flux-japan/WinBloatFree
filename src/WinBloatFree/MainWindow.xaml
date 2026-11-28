@@ -158,10 +158,15 @@
                 </Border>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource CaptionBtn}" FontSize="14" Content="&#xE706;" ToolTip="Switch between dark and light" Command="{Binding ToggleThemeCommand}" WindowChrome.IsHitTestVisibleInChrome="True" />
-                <Button Style="{StaticResource CaptionBtn}" Content="&#xE921;" ToolTip="Minimize" Click="OnMinimize" WindowChrome.IsHitTestVisibleInChrome="True" />
-                <Button x:Name="MaxButton" Style="{StaticResource CaptionBtn}" Content="&#xE922;" ToolTip="Maximize" Click="OnMaximize" WindowChrome.IsHitTestVisibleInChrome="True" />
-                <Button Style="{StaticResource CloseBtn}" Content="&#xE8BB;" ToolTip="Close" Click="OnClose" WindowChrome.IsHitTestVisibleInChrome="True" />
+                <ComboBox ItemsSource="{Binding LanguageOptions}" SelectedValue="{Binding LanguagePreference, Mode=TwoWay}"
+                          SelectedValuePath="Value" DisplayMemberPath="Label"
+                          Width="150" Height="26" Margin="0,0,8,0" FontSize="12"
+                          VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"
+                          ToolTip="{Binding Ui.TipLanguage}" AutomationProperties.Name="{Binding Ui.TipLanguage}" />
+                <Button Style="{StaticResource CaptionBtn}" FontSize="14" Content="&#xE706;" ToolTip="{Binding Ui.TipTheme}" Command="{Binding ToggleThemeCommand}" WindowChrome.IsHitTestVisibleInChrome="True" />
+                <Button Style="{StaticResource CaptionBtn}" Content="&#xE921;" ToolTip="{Binding Ui.TipMinimize}" Click="OnMinimize" WindowChrome.IsHitTestVisibleInChrome="True" />
+                <Button x:Name="MaxButton" Style="{StaticResource CaptionBtn}" Content="&#xE922;" ToolTip="{Binding Ui.TipMaximize}" Click="OnMaximize" WindowChrome.IsHitTestVisibleInChrome="True" />
+                <Button Style="{StaticResource CloseBtn}" Content="&#xE8BB;" ToolTip="{Binding Ui.TipClose}" Click="OnClose" WindowChrome.IsHitTestVisibleInChrome="True" />
             </StackPanel>
         </Grid>
 
@@ -182,7 +187,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Categories" Style="{StaticResource SectionLabel}" Margin="14,14,0,6" />
+                <TextBlock Text="{Binding Ui.NavCategories}" Style="{StaticResource SectionLabel}" Margin="14,14,0,6" />
                 <ItemsControl Grid.Row="1" ItemsSource="{Binding Categories}" Focusable="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -209,7 +214,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Grid.Row="2" Text="Restore" Style="{StaticResource SectionLabel}" Margin="14,14,0,6" />
+                <TextBlock Grid.Row="2" Text="{Binding Ui.NavRestore}" Style="{StaticResource SectionLabel}" Margin="14,14,0,6" />
                 <Button Grid.Row="3" Style="{StaticResource NavBtn}" Tag="{Binding IsHistoryActive}" Command="{Binding ShowHistoryCommand}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -229,17 +234,17 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <TextBlock Grid.Column="1" Text="Undo / History" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding Ui.NavHistory}" Margin="12,0,0,0" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="2" Text="{Binding RunsText}" FontSize="12" Foreground="{DynamicResource Text3}" VerticalAlignment="Center" />
                     </Grid>
                 </Button>
                 <Border Grid.Row="5" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Margin="6,6,6,0" Padding="8,12,8,0">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Caption}" LineHeight="18" Text="Open source under the MIT license. Works offline. Makes no network calls." />
+                        <TextBlock Style="{StaticResource Caption}" LineHeight="18" Text="{Binding Ui.NavTagline}" />
                         <StackPanel Orientation="Horizontal" Margin="-8,4,0,0">
-                            <Button Style="{StaticResource LinkBtn}" FontSize="12" Content="About" Command="{Binding OpenAboutCommand}" />
-                            <Button Style="{StaticResource LinkBtn}" FontSize="12" Content="Source code" Command="{Binding OpenRepoCommand}" ToolTip="{x:Static local:MainViewModel.RepoUrl}" />
-                            <Button Style="{StaticResource LinkBtn}" FontSize="12" Content="Report an issue" Command="{Binding OpenIssuesCommand}" />
+                            <Button Style="{StaticResource LinkBtn}" FontSize="12" Content="{Binding Ui.BtnAbout}" Command="{Binding OpenAboutCommand}" />
+                            <Button Style="{StaticResource LinkBtn}" FontSize="12" Content="{Binding Ui.BtnSource}" Command="{Binding OpenRepoCommand}" ToolTip="{x:Static local:MainViewModel.RepoUrl}" />
+                            <Button Style="{StaticResource LinkBtn}" FontSize="12" Content="{Binding Ui.BtnIssue}" Command="{Binding OpenIssuesCommand}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -270,21 +275,21 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="230" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Preset" FontSize="12" Foreground="{DynamicResource Text3}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding Ui.LabelPreset}" FontSize="12" Foreground="{DynamicResource Text3}" VerticalAlignment="Center" Margin="0,0,12,0" />
                             <Border Grid.Column="1" Background="{DynamicResource Layer3}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="6" Padding="3">
                                 <StackPanel Orientation="Horizontal">
-                                    <RadioButton Style="{StaticResource SegItem}" GroupName="preset" Content="Recommended" IsChecked="{Binding IsRecommended, Mode=TwoWay}"
-                                                 ToolTip="Safe changes that most people want. Keeps Windows Update as it is." />
-                                    <RadioButton Style="{StaticResource SegItem}" GroupName="preset" Content="Privacy" IsChecked="{Binding IsPrivacy, Mode=TwoWay}" Margin="2,0,0,0"
-                                                 ToolTip="Recommended, plus more privacy changes that may turn off features some people use." />
-                                    <RadioButton Style="{StaticResource SegItem}" GroupName="preset" Content="Everything" IsChecked="{Binding IsEverything, Mode=TwoWay}" Margin="2,0,0,0"
-                                                 ToolTip="Almost everything. Never removes essential apps, never turns updates fully off." />
-                                    <RadioButton Style="{StaticResource SegItem}" GroupName="preset" Content="Custom" IsChecked="{Binding IsCustom, Mode=TwoWay}" Margin="2,0,0,0"
-                                                 ToolTip="Your own selection." />
+                                    <RadioButton Style="{StaticResource SegItem}" GroupName="preset" Content="{Binding Ui.PresetRecommended}" IsChecked="{Binding IsRecommended, Mode=TwoWay}"
+                                                 ToolTip="{Binding Ui.PresetRecommendedTip}" />
+                                    <RadioButton Style="{StaticResource SegItem}" GroupName="preset" Content="{Binding Ui.PresetPrivacy}" IsChecked="{Binding IsPrivacy, Mode=TwoWay}" Margin="2,0,0,0"
+                                                 ToolTip="{Binding Ui.PresetPrivacyTip}" />
+                                    <RadioButton Style="{StaticResource SegItem}" GroupName="preset" Content="{Binding Ui.PresetEverything}" IsChecked="{Binding IsEverything, Mode=TwoWay}" Margin="2,0,0,0"
+                                                 ToolTip="{Binding Ui.PresetEverythingTip}" />
+                                    <RadioButton Style="{StaticResource SegItem}" GroupName="preset" Content="{Binding Ui.PresetCustom}" IsChecked="{Binding IsCustom, Mode=TwoWay}" Margin="2,0,0,0"
+                                                 ToolTip="{Binding Ui.PresetCustomTip}" />
                                 </StackPanel>
                             </Border>
-                            <TextBox x:Name="SearchBox" Grid.Column="3" Style="{StaticResource SearchBox}" Tag="Search all tweaks"
-                                     Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=150}" AutomationProperties.Name="Search all tweaks" />
+                            <TextBox x:Name="SearchBox" Grid.Column="3" Style="{StaticResource SearchBox}" Tag="{Binding Ui.SearchPlaceholder}"
+                                     Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=150}" AutomationProperties.Name="{Binding Ui.SearchPlaceholder}" />
                         </Grid>
 
                         <!-- page title -->
@@ -298,11 +303,13 @@
                                 <TextBlock Text="{Binding PageSubtitle}" FontSize="13" Foreground="{DynamicResource Text2}" Margin="0,4,0,0" TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Visibility="{Binding ShowListActions, Converter={StaticResource BoolToVis}}">
-                                <Button Style="{StaticResource LinkBtn}" Content="Select all" Command="{Binding SelectAllCommand}" />
-                                <Button Style="{StaticResource LinkBtn}" Content="Clear" Command="{Binding ClearVisibleCommand}" />
+                                <Button Style="{StaticResource LinkBtn}" Content="{Binding Ui.BtnSelectAll}" Command="{Binding SelectAllCommand}" />
+                                <Button Style="{StaticResource LinkBtn}" Content="{Binding Ui.BtnClear}" Command="{Binding ClearVisibleCommand}" />
+                                <Button Style="{StaticResource LinkBtn}" Content="{Binding Ui.BtnSaveSelection}" Command="{Binding SaveProfileCommand}" />
+                                <Button Style="{StaticResource LinkBtn}" Content="{Binding Ui.BtnLoadSelection}" Command="{Binding LoadProfileCommand}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Visibility="{Binding ShowHistoryView, Converter={StaticResource BoolToVis}}">
-                                <Button Style="{StaticResource LinkBtn}" Content="Open history folder" Command="{Binding OpenHistoryFolderCommand}" ToolTip="{Binding HistoryDirectory}" />
+                                <Button Style="{StaticResource LinkBtn}" Content="{Binding Ui.BtnOpenHistoryFolder}" Command="{Binding OpenHistoryFolderCommand}" ToolTip="{Binding HistoryDirectory}" />
                             </StackPanel>
                         </Grid>
 
@@ -314,9 +321,9 @@
                                 <ColumnDefinition Width="100" />
                                 <ColumnDefinition Width="120" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="1" Margin="12,0" Text="Tweak" FontSize="12" Foreground="{DynamicResource Text3}" />
-                            <TextBlock Grid.Column="2" Text="Risk" FontSize="12" Foreground="{DynamicResource Text3}" />
-                            <TextBlock Grid.Column="3" Text="Status now" FontSize="12" Foreground="{DynamicResource Text3}" />
+                            <TextBlock Grid.Column="1" Margin="12,0" Text="{Binding Ui.ColTweak}" FontSize="12" Foreground="{DynamicResource Text3}" />
+                            <TextBlock Grid.Column="2" Text="{Binding Ui.ColRisk}" FontSize="12" Foreground="{DynamicResource Text3}" />
+                            <TextBlock Grid.Column="3" Text="{Binding Ui.ColStatus}" FontSize="12" Foreground="{DynamicResource Text3}" />
                         </Grid>
 
                         <!-- tweak list (category or search results) -->
@@ -324,7 +331,7 @@
                                       Visibility="{Binding ShowList, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
                                 <ItemsControl ItemsSource="{Binding VisibleTweaks}" ItemTemplate="{StaticResource TweakRow}" Focusable="False" />
-                                <TextBlock Text="Nothing matches. Try another word, such as a service or registry name." Style="{StaticResource Body2}" Margin="0,8,0,0"
+                                <TextBlock Text="{Binding Ui.SearchEmpty}" Style="{StaticResource Body2}" Margin="0,8,0,0"
                                            Visibility="{Binding ShowEmptySearch, Converter={StaticResource BoolToVis}}" />
                             </StackPanel>
                         </ScrollViewer>
@@ -334,7 +341,7 @@
                                       Visibility="{Binding ShowUpdates, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
                                 <ItemsControl ItemsSource="{Binding CurrentCategory.Levels}" ItemTemplate="{StaticResource LevelRow}" Focusable="False" />
-                                <TextBlock Text="Options" FontSize="14" FontWeight="SemiBold" Margin="0,14,0,8" />
+                                <TextBlock Text="{Binding Ui.NavOptions}" FontSize="14" FontWeight="SemiBold" Margin="0,14,0,8" />
                                 <ItemsControl ItemsSource="{Binding CurrentCategory.Options}" ItemTemplate="{StaticResource TweakRow}" Focusable="False" />
                             </StackPanel>
                         </ScrollViewer>
@@ -345,7 +352,7 @@
                             <StackPanel>
                                 <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="6" Padding="16,14"
                                         Visibility="{Binding HasNoRuns, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Style="{StaticResource Body2}" Text="No runs yet. When you apply changes, the previous state of everything they touch is saved here first, so you can put it back later." />
+                                    <TextBlock Style="{StaticResource Body2}" Text="{Binding Ui.HistoryEmpty}" />
                                 </Border>
                                 <ItemsControl ItemsSource="{Binding Runs}" Focusable="False">
                                     <ItemsControl.ItemTemplate>
@@ -365,13 +372,13 @@
                                                         </StackPanel>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding StateText}" FontSize="12" Foreground="{DynamicResource Text3}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                                            <Button Style="{StaticResource Btn}" Content="Undo this run" Height="30"
+                                                            <Button Style="{StaticResource Btn}" Content="{Binding Ui.BtnUndoThisRun}" Height="30"
                                                                     Command="{Binding DataContext.UndoRunCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                                                         </StackPanel>
                                                     </Grid>
                                                     <Expander Style="{StaticResource GroupExpander}" Margin="0,10,0,0">
                                                         <Expander.Header>
-                                                            <TextBlock Text="Details" FontSize="13" />
+                                                            <TextBlock Text="{Binding Ui.LabelDetails}" FontSize="13" />
                                                         </Expander.Header>
                                                         <ItemsControl ItemsSource="{Binding Entries}" Margin="12,0,12,8">
                                                             <ItemsControl.ItemTemplate>
@@ -391,7 +398,7 @@
                                                                                           Visibility="{Binding HasStoreLinks, Converter={StaticResource BoolToVis}}">
                                                                                 <ItemsControl.ItemTemplate>
                                                                                     <DataTemplate>
-                                                                                        <Button Style="{StaticResource Btn}" Content="Get it from the Store" Height="30" Margin="0,0,0,4" HorizontalAlignment="Left" Padding="12,0"
+                                                                                        <Button Style="{StaticResource Btn}" Content="{Binding Ui.BtnGetFromStore}" Height="30" Margin="0,0,0,4" HorizontalAlignment="Left" Padding="12,0"
                                                                                                 Command="{Binding DataContext.OpenStoreCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                                 CommandParameter="{Binding Uri}" ToolTip="{Binding Uri}" />
                                                                                     </DataTemplate>
@@ -414,7 +421,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <TextBlock Style="{StaticResource Caption}" Margin="2,8,0,0">
-                                    <Run Text="Saved in " /><Run Text="{Binding HistoryDirectory, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" />
+                                    <Run Text="{Binding Ui.HistorySavedIn}" /><Run Text="{Binding HistoryDirectory, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" />
                                 </TextBlock>
                             </StackPanel>
                         </ScrollViewer>
@@ -437,10 +444,10 @@
                                     <TextBlock Text="{Binding Warning}" FontSize="12.5" TextWrapping="Wrap" />
                                 </Border>
 
-                                <TextBlock Text="What it does" Style="{StaticResource SectionLabel}" Margin="0,18,0,6" />
+                                <TextBlock Text="{Binding Ui.DetailWhatItDoes}" Style="{StaticResource SectionLabel}" Margin="0,18,0,6" />
                                 <TextBlock Text="{Binding Description}" Style="{StaticResource Body2}" />
 
-                                <TextBlock Text="What changes" Style="{StaticResource SectionLabel}" Margin="0,18,0,6"
+                                <TextBlock Text="{Binding Ui.DetailWhatChanges}" Style="{StaticResource SectionLabel}" Margin="0,18,0,6"
                                            Visibility="{Binding Changes, Converter={StaticResource NotEmptyToVis}}" />
                                 <TextBlock Text="{Binding PartialHint}" Style="{StaticResource Caption}" Margin="0,0,0,6"
                                            Visibility="{Binding ShowPartialParts, Converter={StaticResource BoolToVis}}" />
@@ -472,13 +479,13 @@
                                     </ItemsControl>
                                 </Border>
 
-                                <TextBlock Text="Good to know" Style="{StaticResource SectionLabel}" Margin="0,18,0,6" Visibility="{Binding HasGoodToKnow, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{Binding Ui.DetailGoodToKnow}" Style="{StaticResource SectionLabel}" Margin="0,18,0,6" Visibility="{Binding HasGoodToKnow, Converter={StaticResource BoolToVis}}" />
                                 <TextBlock Text="{Binding GoodToKnow}" Style="{StaticResource Body2}" Visibility="{Binding HasGoodToKnow, Converter={StaticResource BoolToVis}}" />
 
-                                <TextBlock Text="How undo works" Style="{StaticResource SectionLabel}" Margin="0,18,0,6" />
+                                <TextBlock Text="{Binding Ui.DetailHowUndoWorks}" Style="{StaticResource SectionLabel}" Margin="0,18,0,6" />
                                 <TextBlock Text="{Binding UndoText}" Style="{StaticResource Body2}" />
 
-                                <Button Style="{StaticResource LinkBtn}" Content="View tweak definition (JSON)" Margin="-8,14,0,0" HorizontalAlignment="Left"
+                                <Button Style="{StaticResource LinkBtn}" Content="{Binding Ui.BtnViewJson}" Margin="-8,14,0,0" HorizontalAlignment="Left"
                                         Command="{Binding DataContext.ShowJsonCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                             </StackPanel>
                         </ScrollViewer>
@@ -503,8 +510,8 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <CheckBox Style="{StaticResource Check}" Content="{Binding RestoreCheckLabel}" IsChecked="{Binding CreateRestorePoint, Mode=TwoWay}" Margin="0,0,22,0"
                               ToolTip="{Binding RestoreCheckHint}" />
-                    <Button Style="{StaticResource Btn}" Content="Clear selection" Command="{Binding ClearSelectionCommand}" Margin="0,0,10,0" />
-                    <Button Style="{StaticResource BtnPrimary}" Content="Review changes" Command="{Binding OpenReviewCommand}" MinWidth="130" />
+                    <Button Style="{StaticResource Btn}" Content="{Binding Ui.BtnClearSelection}" Command="{Binding ClearSelectionCommand}" Margin="0,0,10,0" />
+                    <Button Style="{StaticResource BtnPrimary}" Content="{Binding Ui.BtnReviewChanges}" Command="{Binding OpenReviewCommand}" MinWidth="130" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -521,7 +528,7 @@
                     <StackPanel Margin="24,22,24,12">
                         <TextBlock Text="{Binding ReviewTitle}" FontSize="20" FontWeight="SemiBold" />
                         <TextBlock Style="{StaticResource Body2}" Margin="0,6,0,0"
-                                   Text="Nothing has changed yet. Check the list, then select Apply. Every change can be undone later from Undo / History, except removed apps, which you can reinstall from the Microsoft Store." />
+                                   Text="{Binding Ui.ReviewIntro}" />
                         <Grid Margin="0,12,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <Border Style="{StaticResource CountPill}" Background="{DynamicResource SafeBg}">
@@ -569,7 +576,7 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource Text2}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                         <ContentPresenter Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource RiskPillTemplate}" />
-                                                        <TextBlock Grid.Column="2" Text="Restart" FontSize="12" Foreground="{DynamicResource Text3}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                        <TextBlock Grid.Column="2" Text="{Binding Ui.LabelRestart}" FontSize="12" Foreground="{DynamicResource Text3}" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                                    Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}" />
                                                     </Grid>
                                                 </DataTemplate>
@@ -591,7 +598,7 @@
                                     <ColumnDefinition Width="8" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Button Style="{StaticResource Btn}" Content="Back" Command="{Binding CloseReviewCommand}" IsCancel="True" />
+                                <Button Style="{StaticResource Btn}" Content="{Binding Ui.BtnBack}" Command="{Binding CloseReviewCommand}" IsCancel="True" />
                                 <Button Grid.Column="2" Style="{StaticResource BtnPrimary}" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" />
                             </Grid>
                         </StackPanel>
@@ -619,7 +626,7 @@
                     <ScrollViewer MaxHeight="260" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto"
                                   Visibility="{Binding HasResultFailures, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <TextBlock Text="Could not be applied" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
+                            <TextBlock Text="{Binding Ui.ResultCouldNotApply}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
                             <ItemsControl ItemsSource="{Binding ResultLines}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -630,7 +637,7 @@
                         </StackPanel>
                     </ScrollViewer>
                     <StackPanel Margin="0,8,0,0" Visibility="{Binding HasResultAlreadyDone, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="Already done" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding Ui.ResultAlreadyDone}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
                         <ItemsControl ItemsSource="{Binding ResultAlreadyDone}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -639,7 +646,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                    <Expander Header="Technical details" Margin="0,4,0,0" Visibility="{Binding HasResultDetails, Converter={StaticResource BoolToVis}}">
+                    <Expander Header="{Binding Ui.ResultTechnicalDetails}" Margin="0,4,0,0" Visibility="{Binding HasResultDetails, Converter={StaticResource BoolToVis}}">
                         <ItemsControl ItemsSource="{Binding ResultDetails}" Margin="0,8,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -649,7 +656,7 @@
                         </ItemsControl>
                     </Expander>
                     <StackPanel Margin="0,12,0,0" Visibility="{Binding HasResultStoreLinks, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="Reinstall from the Store" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding Ui.ResultReinstallFromStore}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
                         <ItemsControl ItemsSource="{Binding ResultStoreLinks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -659,7 +666,7 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding Name}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                        <Button Grid.Column="1" Style="{StaticResource Btn}" Content="Get it from the Store" Height="30" Padding="12,0"
+                                        <Button Grid.Column="1" Style="{StaticResource Btn}" Content="{Binding Ui.BtnGetFromStore}" Height="30" Padding="12,0"
                                                 Command="{Binding DataContext.OpenStoreCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 CommandParameter="{Binding Uri}" ToolTip="{Binding Uri}" />
                                     </Grid>
@@ -667,12 +674,12 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                    <Button Style="{StaticResource BtnPrimary}" Content="Close" HorizontalAlignment="Right" MinWidth="110" Margin="0,16,0,0"
+                    <Button Style="{StaticResource BtnPrimary}" Content="{Binding Ui.BtnClose}" HorizontalAlignment="Right" MinWidth="110" Margin="0,16,0,0"
                             Command="{Binding CloseResultCommand}" Visibility="{Binding ShowResultClose, Converter={StaticResource BoolToVis}}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0"
                                 Visibility="{Binding ShowRestartButtons, Converter={StaticResource BoolToVis}}">
-                        <Button Style="{StaticResource Btn}" Content="Restart later" MinWidth="110" Margin="0,0,10,0" Command="{Binding CloseResultCommand}" />
-                        <Button Style="{StaticResource BtnPrimary}" Content="Restart now" MinWidth="110" Command="{Binding RestartNowCommand}" />
+                        <Button Style="{StaticResource Btn}" Content="{Binding Ui.BtnRestartLater}" MinWidth="110" Margin="0,0,10,0" Command="{Binding CloseResultCommand}" />
+                        <Button Style="{StaticResource BtnPrimary}" Content="{Binding Ui.BtnRestartNow}" MinWidth="110" Command="{Binding RestartNowCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -688,11 +695,11 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Tweak definition" FontSize="20" FontWeight="SemiBold" />
-                        <TextBlock Style="{StaticResource Body2}" Margin="0,4,0,12" Text="This is the exact definition built into this version of WinBloatFree. The same file is in the source code." />
+                        <TextBlock Text="{Binding Ui.JsonTitle}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource Body2}" Margin="0,4,0,12" Text="{Binding Ui.JsonIntro}" />
                     </StackPanel>
                     <TextBox Grid.Row="1" Style="{StaticResource CodeBox}" Text="{Binding FocusedTweak.JsonText, Mode=OneWay}" />
-                    <Button Grid.Row="2" Style="{StaticResource Btn}" Content="Close" HorizontalAlignment="Right" MinWidth="110" Margin="0,16,0,0" Command="{Binding CloseJsonCommand}" />
+                    <Button Grid.Row="2" Style="{StaticResource Btn}" Content="{Binding Ui.BtnClose}" HorizontalAlignment="Right" MinWidth="110" Margin="0,16,0,0" Command="{Binding CloseJsonCommand}" />
                 </Grid>
             </Border>
         </Grid>
@@ -705,9 +712,9 @@
                     <TextBlock Text="{Binding AboutBody}" Style="{StaticResource Body2}" Margin="0,12,0,0" />
                     <TextBlock Text="{Binding AboutVersion}" Style="{StaticResource Caption}" Margin="0,16,0,0" />
                     <TextBlock Text="{Binding AboutLicense}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
-                    <Button Style="{StaticResource LinkBtn}" Content="Source code" Margin="-8,4,0,0" HorizontalAlignment="Left"
+                    <Button Style="{StaticResource LinkBtn}" Content="{Binding Ui.BtnSource}" Margin="-8,4,0,0" HorizontalAlignment="Left"
                             Command="{Binding OpenRepoCommand}" ToolTip="{x:Static local:MainViewModel.RepoUrl}" />
-                    <Button Style="{StaticResource BtnPrimary}" Content="Close" HorizontalAlignment="Right" MinWidth="110" Margin="0,16,0,0"
+                    <Button Style="{StaticResource BtnPrimary}" Content="{Binding Ui.BtnClose}" HorizontalAlignment="Right" MinWidth="110" Margin="0,16,0,0"
                             Command="{Binding CloseAboutCommand}" IsCancel="True" />
                 </StackPanel>
             </Border>
@@ -725,7 +732,7 @@
                             <ColumnDefinition Width="8" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Button Style="{StaticResource Btn}" Content="Cancel" Command="{Binding ConfirmCancelCommand}" />
+                        <Button Style="{StaticResource Btn}" Content="{Binding Ui.BtnCancel}" Command="{Binding ConfirmCancelCommand}" />
                         <Button Grid.Column="2" Style="{StaticResource BtnPrimary}" Content="{Binding ConfirmOkText}" Command="{Binding ConfirmOkCommand}" />
                     </Grid>
                 </StackPanel>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -10,14 +11,29 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
-        base.OnStartup(e);
         DispatcherUnhandledException += OnUnhandled;
+
+        if (CliArgs.IsCli(e.Args))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            int code = CliHost.Run(e.Args, MainViewModel.AppVersion);
+            Shutdown(code);
+            return;
+        }
+
+        base.OnStartup(e);
+
+        var settings = AppSettings.Load();
+        Loc.Initialize(settings.Language, CultureInfo.CurrentUICulture.Name);
+        var culture = new CultureInfo(Loc.IsJapanese ? "ja-JP" : "en-US");
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
 
         var catalog = TweakCatalog.LoadEmbedded();
         var errors = CatalogValidator.Validate(catalog);
         if (errors.Count > 0)
         {
-            MessageBox.Show("The built-in tweak list has problems:\n\n" + string.Join("\n", errors.Take(10)), "WinBloatFree", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Loc.Get("catalog.error", string.Join("\n", errors.Take(10))), "WinBloatFree", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
@@ -50,7 +66,7 @@ public partial class App : Application
     void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         // Shown locally only. Nothing is reported anywhere.
-        MessageBox.Show("Unexpected error: " + e.Exception.Message, "WinBloatFree", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(Loc.Get("error.unexpected", e.Exception.Message), "WinBloatFree", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }
 }

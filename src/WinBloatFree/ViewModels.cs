@@ -23,6 +23,8 @@ public abstract class Observable : INotifyPropertyChanged
     {
         foreach (var n in names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
     }
+
+    protected void RaiseAll() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
 }
 
 public sealed class RelayCommand : ICommand
@@ -60,29 +62,47 @@ public sealed class TweakVM : Observable
     public TweakVM(Tweak tweak, string categoryName, MainViewModel owner)
     {
         Tweak = tweak;
-        CategoryName = categoryName;
+        _categoryName = categoryName;
         _owner = owner;
         if (tweak.Parameter is { } p) _selectedOption = p.Options.FirstOrDefault(o => o.Value == p.Default);
     }
 
     public Tweak Tweak { get; }
     public string Id => Tweak.Id;
-    public string CategoryName { get; }
-    public string Name => Tweak.Name;
-    public string Summary => Tweak.Summary;
-    public string Description => Tweak.Description;
+    readonly string _categoryName;
+    public string CategoryName => Loc.CategoryField(Tweak.Category, "name", _categoryName);
+    public string Name => Loc.TweakField(Id, "name", Tweak.Name);
+    public string Summary => Loc.TweakField(Id, "summary", Tweak.Summary);
+    public string Description => Loc.TweakField(Id, "description", Tweak.Description);
     public Risk Risk => Tweak.Risk;
-    public string RiskText => Tweak.Risk.ToString();
-    public string? GoodToKnow => Tweak.GoodToKnow;
-    public bool HasGoodToKnow => !string.IsNullOrEmpty(Tweak.GoodToKnow);
-    public string? Warning => Tweak.Warning;
-    public bool HasWarning => !string.IsNullOrEmpty(Tweak.Warning);
-    public string UndoText => Review.UndoText(Tweak);
+    public string RiskText => Loc.RiskText(Tweak.Risk);
+    public string? GoodToKnow
+    {
+        get
+        {
+            var s = Loc.TweakField(Id, "goodToKnow", Tweak.GoodToKnow ?? "");
+            return string.IsNullOrEmpty(s) ? null : s;
+        }
+    }
+    public bool HasGoodToKnow => !string.IsNullOrEmpty(GoodToKnow);
+    public string? Warning
+    {
+        get
+        {
+            var s = Loc.TweakField(Id, "warning", Tweak.Warning ?? "");
+            return string.IsNullOrEmpty(s) ? null : s;
+        }
+    }
+    public bool HasWarning => !string.IsNullOrEmpty(Warning);
+    public string UndoText => Loc.UndoText(Tweak);
     public bool IsLevel => Tweak.Group is not null;
     public bool IsLeaveAsIs => IsLevel && Tweak.Actions.Count == 0;
     public bool NeedsRestart => Tweak.Restart;
     public bool HasParameter => Tweak.Parameter is not null;
-    public IReadOnlyList<ParamOption> Options => Tweak.Parameter?.Options ?? (IReadOnlyList<ParamOption>)Array.Empty<ParamOption>();
+    public IReadOnlyList<ParamOption> Options =>
+        Tweak.Parameter is { } p
+            ? p.Options.Select(o => new ParamOption { Value = o.Value, Label = Loc.OptionLabel(Id, o.Value, o.Label) }).ToList()
+            : (IReadOnlyList<ParamOption>)Array.Empty<ParamOption>();
     public string JsonText => Tweak.RawJson;
 
     public ParamOption? SelectedOption
@@ -92,6 +112,19 @@ public sealed class TweakVM : Observable
     }
 
     public string? ParameterValue => _selectedOption?.Value;
+
+    public void RefreshLocale()
+    {
+        if (HasParameter)
+        {
+            var v = ParameterValue;
+            _selectedOption = Options.FirstOrDefault(o => o.Value == v) ?? _selectedOption;
+        }
+        Raise(nameof(Name), nameof(Summary), nameof(Description), nameof(CategoryName), nameof(RiskText),
+              nameof(GoodToKnow), nameof(HasGoodToKnow), nameof(Warning), nameof(HasWarning), nameof(UndoText),
+              nameof(Options), nameof(SelectedOption), nameof(StatusText), nameof(PartialHint), nameof(Changes));
+    }
+
 
     public bool IsChecked
     {
@@ -145,22 +178,17 @@ public sealed class TweakVM : Observable
     public bool StatusMuted => Status is TweakStatus.Off or TweakStatus.NotPresent or TweakStatus.NotApplicable or TweakStatus.CheckFailed;
 
     public bool ShowPartialParts => Status is TweakStatus.Partial;
-    public string PartialHint => "Some parts are already done. The ones marked Still on will change when you apply.";
+    public string PartialHint => Loc.Get("partial.hint");
 
-    public string StatusText => Status switch
+    public string StatusText
     {
-        TweakStatus.Unknown => "Checking",
-        TweakStatus.On when IsLevel => "Not set",
-        TweakStatus.On => "Currently on",
-        TweakStatus.Partial when IsLevel => "Partly set",
-        TweakStatus.Partial => "Partly on",
-        TweakStatus.Off when IsLeaveAsIs => "",
-        TweakStatus.Off => Tweak.AppliedLabel ?? "Already off",
-        TweakStatus.NotPresent => Tweak.Actions.Any(a => a.Type is ActionType.Appx or ActionType.OneDriveUninstall) ? "Not installed" : "Not on this PC",
-        TweakStatus.NotApplicable => "Not applicable",
-        TweakStatus.CheckFailed => "Could not check",
-        _ => "",
-    };
+        get
+        {
+            bool app = Tweak.Actions.Any(a => a.Type is ActionType.Appx or ActionType.OneDriveUninstall);
+            if (Status == TweakStatus.Off && !IsLeaveAsIs) return Loc.AppliedOrOff(Id, Tweak.AppliedLabel);
+            return Loc.Status(Status, isLevel: IsLevel, isLeaveAsIs: IsLeaveAsIs, isApp: app);
+        }
+    }
 
     /// <summary>Detail pane lines: what is there now and what it becomes.</summary>
     public IReadOnlyList<ChangeLine> Changes
@@ -168,7 +196,7 @@ public sealed class TweakVM : Observable
         get
         {
             if (_detection.Actions.Count > 0)
-                return _detection.Actions.Select(a => new ChangeLine(a.Label, a.Target, a.Present && !a.Failed ? a.Current : "", a.Failed ? a.Current : a.Present ? a.Wanted : "Skipped: " + a.Current, Engine.ActionStatusText(a))).ToList();
+                return _detection.Actions.Select(a => new ChangeLine(a.Label, a.Target, a.Present && !a.Failed ? a.Current : "", a.Failed ? a.Current : a.Present ? a.Wanted : Loc.Get("status.skipped", a.Current), Loc.ActionStatus(a))).ToList();
             return Tweak.Actions.Select(a => new ChangeLine(Engine.Label(a.Type), Engine.Target(a), "", Describe(a))).ToList();
         }
     }
@@ -176,13 +204,13 @@ public sealed class TweakVM : Observable
     static string Describe(TweakAction a) => a.Type switch
     {
         ActionType.Registry => $"{a.Name} = {a.Value}",
-        ActionType.RegistryDelete => $"{a.Name} removed",
+        ActionType.RegistryDelete => Loc.Get("action.removed", a.Name ?? ""),
         ActionType.RegistryToken => $"{a.Name}: {a.Token}={a.Value}",
-        ActionType.Service => "Startup type: " + StartTypes.Display(a.Startup),
-        ActionType.Task => "Disabled",
-        ActionType.Appx => "Removed for all users",
-        ActionType.OneDriveUninstall => "Uninstalled",
-        ActionType.NvidiaDrs => "value " + a.Value,
+        ActionType.Service => Loc.Get("action.startupType", Loc.StartType(a.Startup)),
+        ActionType.Task => Loc.Get("action.disabled"),
+        ActionType.Appx => Loc.Get("action.removedAllUsers"),
+        ActionType.OneDriveUninstall => Loc.Get("action.uninstalled"),
+        ActionType.NvidiaDrs => Loc.Get("action.value", a.Value ?? ""),
         _ => "",
     };
 }
@@ -199,8 +227,8 @@ public sealed class CategoryVM : Observable
 
     public Category Category { get; }
     public string Id => Category.Id;
-    public string Name => Category.Name;
-    public string Description => Category.Description;
+    public string Name => Loc.CategoryField(Id, "name", Category.Name);
+    public string Description => Loc.CategoryField(Id, "description", Category.Description);
     public string Glyph => char.ConvertFromUtf32(int.Parse(Category.Icon, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
     public bool IsUpdates => Category.Kind == "updates";
     public List<TweakVM> Tweaks { get; }
@@ -213,6 +241,12 @@ public sealed class CategoryVM : Observable
     public int Selected => Countable.Count(t => t.IsChecked && t.IsAvailable);
     public string CountSelected => Selected.ToString(CultureInfo.InvariantCulture);
     public string CountTotal => "/" + Countable.Count().ToString(CultureInfo.InvariantCulture);
+
+    public void RefreshLocale()
+    {
+        foreach (var t in Tweaks) t.RefreshLocale();
+        Raise(nameof(Name), nameof(Description), nameof(CountSelected), nameof(CountTotal));
+    }
 
     public void Refresh() => Raise(nameof(Selected), nameof(CountSelected), nameof(CountTotal));
 }
@@ -250,8 +284,10 @@ public sealed class RunVM : Observable
             return s;
         }
     }
-    public string RestoreNote => Run.RestorePointCreated ? "Restore point created" : (Run.RestorePointNote ?? "No restore point");
-    public string StateText => Run.UndoneAt is { } u ? "Undone " + u.ToLocalTime().ToString("MMM d, HH:mm", CultureInfo.CurrentCulture) : (Run.CanUndo ? "" : "Nothing to undo");
+    public string RestoreNote => Run.RestorePointCreated ? Loc.Get("history.restoreCreated") : (Run.RestorePointNote ?? Loc.Get("history.noRestore"));
+    public string StateText => Run.UndoneAt is { } u
+        ? Loc.Get("history.undone", u.ToLocalTime().ToString("MMM d, HH:mm", CultureInfo.CurrentCulture))
+        : (Run.CanUndo ? "" : Loc.Get("history.nothingToUndo"));
     public bool CanUndo => Run.CanUndo;
     public List<EntryVM> Entries => Run.Entries.Where(e => e.Result != EntryResult.Skipped).Select(e => new EntryVM(e)).ToList();
     public void Refresh() => Raise(nameof(Summary), nameof(StateText), nameof(CanUndo), nameof(Entries));

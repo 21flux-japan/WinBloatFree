@@ -23,7 +23,7 @@ Made by 21 FLUX in Okinawa. Small, simple software that does one job well.
 
 1. Start `WinBloatFree.exe`. Windows asks for administrator rights, because most changes affect the whole PC.
 2. The app checks this PC and shows the current status of every tweak: **Currently on**, **Already off**, **Partly on**, **Not installed** or **Not applicable**. When a tweak is partly on, the detail pane lists which parts are already done and which are still on.
-3. Pick a preset or tick boxes yourself. The right pane shows what each tweak does, exactly which registry values, services, tasks or apps change, and how undo works.
+3. Pick a preset, tick boxes yourself, or load a saved selection. The right pane shows what each tweak does, exactly which registry values, services, tasks or apps change, and how undo works.
 4. Select **Review changes**. Nothing has changed yet. The review lists every change by category and risk.
 5. Select **Apply**. A registry backup and an undo history file are always saved. If the restore point box is ticked, a System Restore point is made first. If System Restore is off, the box offers to turn it on for the system drive, and is unticked by default. If the restore point cannot be created, you can continue without it or cancel. Nothing is aborted automatically.
 
@@ -43,6 +43,47 @@ Each tweak has a risk label:
 | Privacy | Recommended, plus more privacy changes that may turn off features some people use. |
 | Everything | Almost everything, including Advanced telemetry tasks. It never removes essential apps (Photos, Calculator, Notepad, Paint, Snipping Tool, Xbox) and never turns Windows Update fully off. |
 | Custom | Your own selection. Changing any box switches to Custom. |
+
+
+The title bar has a language menu. The app follows the Windows display language when you leave that on Windows language. English and Japanese are included. A manual choice is remembered on this PC in `C:\ProgramData\WinBloatFree\settings.json`.
+
+Use **Save selection** and **Load selection** to write or read a small JSON file of the checked boxes, the Windows Update level, and the pause length if you chose Pause. Unknown or not-applicable items in a file are reported and skipped; the rest still load. The same file works with the command line `/profile` option.
+
+## Command line
+
+The same administrator rights, history folder and undo files as the graphical app are used. From an elevated Command Prompt or PowerShell:
+
+```
+WinBloatFree.exe /preset recommended|privacy|everything /apply
+WinBloatFree.exe /profile <file.json> /apply
+WinBloatFree.exe /list
+WinBloatFree.exe /undo last
+WinBloatFree.exe /?
+```
+
+| Option | Meaning |
+|---|---|
+| `/preset <name>` | Selection: `recommended`, `privacy` or `everything`. |
+| `/profile <file.json>` | Load a saved selection. Unknown or not-applicable tweaks are reported and skipped. |
+| `/apply` | Apply the selection. Needs `/preset` or `/profile`. |
+| `/silent` | Do not wait for confirmation. Messages still print. |
+| `/restorepoint yes` or `/restorepoint no` | Create a System Restore point first. Default is no. If a restore point cannot be created, the run continues without it and a message is printed. |
+| `/list` | Show the current status of every tweak. |
+| `/undo last` | Undo the most recent run that can still be undone. |
+| `/?` | Show help, including these exit codes. |
+
+Do not use `/list`, `/apply` and `/undo last` together. There is no `minimal` preset.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | A change failed, or an unexpected error |
+| 2 | Not running as administrator |
+| 3 | Invalid arguments |
+| 4 | The profile file is missing or invalid |
+| 5 | Nothing to undo |
+
+The program attaches to the parent console so these messages appear in the same window you started it from.
 
 ## Categories
 
@@ -68,13 +109,13 @@ Options: no automatic restart while signed in, no sharing of update downloads wi
 
 **Services** (16). Optional services such as Fax, Downloaded Maps Manager, Retail Demo, Remote Registry, Geolocation, SysMain and Xbox services, each with a clear risk label. Printing, Windows Search and biometrics are listed as Advanced and are not in any preset.
 
-**Performance** (4). Turn off Windows variable refresh rate (fixes stutter and very low frame rates on the desktop and in windowed apps on some VRR monitors, any graphics card), turn off hardware-accelerated GPU scheduling (needs a restart), turn off NVIDIA G-SYNC in the driver (NVIDIA only, separate checkbox) and turn off background game recording.
+**Performance** (3). Turn off Windows variable refresh rate (fixes stutter and very low frame rates on the desktop and in windowed apps on some VRR monitors, any graphics card), turn off hardware-accelerated GPU scheduling (needs a restart), and turn off background game recording.
 
 **Undo / History**. Lists every run with what changed. Undo puts everything back.
 
 ## Safety and undo
 
-- Before each change, the previous state is written to `C:\ProgramData\WinBloatFree\history\run-<date>.json`: the old registry value (or the fact that it did not exist), the old service startup type and whether it was running, the old task state, and the old NVIDIA driver value. The file is saved after every tweak, so it is complete even if the app is closed halfway. If WinBloatFree turns on System Restore so it can create a restore point, that is recorded in the same history. Undo leaves System Restore on so existing restore points stay available.
+- Before each change, the previous state is written to `C:\ProgramData\WinBloatFree\history\run-<date>.json`: the old registry value (or the fact that it did not exist), the old service startup type and whether it was running, the old task state, and, for older runs, any saved NVIDIA driver value. The file is saved after every tweak, so it is complete even if the app is closed halfway. If WinBloatFree turns on System Restore so it can create a restore point, that is recorded in the same history. Undo leaves System Restore on so existing restore points stay available.
 - Undo restores those values, newest change first, and removes registry keys that WinBloatFree created.
 - Removed apps cannot be put back offline. Undo tells you which ones to reinstall from the Microsoft Store.
 - Uninstalled OneDrive is put back with the OneDrive installer that ships with Windows, if it is still there.
@@ -103,7 +144,6 @@ All tweaks are plain JSON files in [`src/WinBloatFree.Core/Catalog`](src/WinBloa
 | `Task` | Disables a scheduled task. |
 | `Appx` | Removes an app package for all users and for new accounts. |
 | `OneDriveUninstall` | Runs Microsoft's OneDrive uninstaller. |
-| `NvidiaDrs` | Sets a value in the NVIDIA driver's global profile. |
 
 The detail pane has a "View tweak definition (JSON)" link that shows the exact definition. New tweaks can be added with a pull request that only touches these files. The test suite checks every file (required fields, protected apps, one option per preset in each group, and no dashes in the text).
 
@@ -124,8 +164,8 @@ GitHub Actions builds the same exe on every push and attaches it, with a SHA256 
 
 | Path | What it is |
 |---|---|
-| `src/WinBloatFree.Core` | Pure logic: tweak model, catalog, presets, engine, undo history. No Windows calls, so it runs and is tested on any OS. |
-| `src/WinBloatFree` | WPF app and the Windows layer: registry, Service Control Manager, Task Scheduler, PackageManager, NVAPI and System Restore. |
+| `src/WinBloatFree.Core` | Pure logic: tweak model, catalog, presets, profiles, command-line runner, localization, engine, undo history. No Windows calls, so it runs and is tested on any OS. |
+| `src/WinBloatFree` | WPF app and the Windows layer: registry, Service Control Manager, Task Scheduler, PackageManager and System Restore. |
 | `tests/WinBloatFree.Core.Tests` | Test runner with an in-memory fake Windows. No test framework packages needed. |
 
 ### Dependencies

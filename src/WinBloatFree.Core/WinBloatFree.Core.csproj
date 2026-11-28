@@ -9,5 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Catalog\*.json" LogicalName="WinBloatFree.Catalog.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Locale\*.json" LogicalName="WinBloatFree.Locale.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -33,7 +33,7 @@
       "id": "performance.hags",
       "name": "Turn off hardware-accelerated GPU scheduling",
       "summary": "Stops Windows from letting the GPU schedule its own work. On some PCs this causes stutter, frame drops or very low fps. Needs a restart.",
-      "description": "Hardware-accelerated GPU scheduling (HAGS) lets the graphics card schedule its own work instead of Windows doing it. On some PCs and drivers this causes stutter, frame drops or very low fps. Turning it off is the same as the Hardware-accelerated GPU scheduling switch in Settings > System > Display > Graphics > Advanced graphics settings. This is separate from G-SYNC and from the Windows variable refresh rate switch. A restart is required for the change to take effect. Windows only shows the switch when your GPU and driver support it.",
+      "description": "Hardware-accelerated GPU scheduling (HAGS) lets the graphics card schedule its own work instead of Windows doing it. On some PCs and drivers this causes stutter, frame drops or very low fps. Turning it off is the same as the Hardware-accelerated GPU scheduling switch in Settings > System > Display > Graphics > Advanced graphics settings. This is separate from the Windows variable refresh rate switch. A restart is required for the change to take effect. Windows only shows the switch when your GPU and driver support it.",
       "risk": "Moderate",
       "presets": [],
       "restart": true,
@@ -48,25 +48,6 @@
           "kind": "DWord",
           "value": 1,
           "match": "EqualsOrAbsent"
-        }
-      ]
-    },
-    {
-      "id": "performance.nvidia-gsync",
-      "name": "Turn off NVIDIA G-SYNC (driver setting)",
-      "summary": "Turns off G-SYNC in the NVIDIA driver for all apps. NVIDIA graphics cards only.",
-      "description": "Sets \"Enable G-SYNC globally\" in the NVIDIA driver's global 3D profile to off, the same setting as in NVIDIA Control Panel. This fixes flicker and stutter that some G-SYNC and G-SYNC Compatible monitors show on the desktop and in windowed apps. Games will not use G-SYNC either, so you may see tearing unless V-Sync is on. This is separate from the Windows variable refresh rate switch.",
-      "risk": "Moderate",
-      "presets": [],
-      "requires": "nvidia",
-      "restart": false,
-      "goodToKnow": "Shows \"Not applicable\" when no NVIDIA driver is installed. The change is made through the NVIDIA driver on this PC (nvapi64.dll), nothing is downloaded.",
-      "undo": "The old driver value is saved first. Undo puts it back, or removes the override so the driver default applies again.",
-      "actions": [
-        {
-          "type": "NvidiaDrs",
-          "settingId": 294973784,
-          "value": 0
         }
       ]
     },

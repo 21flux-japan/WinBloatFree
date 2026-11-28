@@ -41,13 +41,14 @@ static class Tests
         Assert.True(a.Actions.All(x => x.Service != "dmwappushservice"), "dmwappush not in DiagTrack tweak");
     }
 
-    public static void VrrAndGsyncAreSeparate()
+    public static void VrrIsAWindowsSettingAndGsyncWasRemoved()
     {
         var vrr = Catalog.Find("performance.windows-vrr")!;
-        var gs = Catalog.Find("performance.nvidia-gsync")!;
         Assert.Equal(ActionType.RegistryToken, vrr.Actions.Single().Type);
         Assert.Equal(null, vrr.Requires);
-        Assert.Equal("nvidia", gs.Requires);
+        Assert.Equal(null, Catalog.Find("performance.nvidia-gsync"));
+        Assert.True(Catalog.Tweaks.All(x => x.Requires != "nvidia"), "no tweak requires a third-party driver");
+        Assert.True(Catalog.Tweaks.All(x => x.Actions.All(a => a.Type != ActionType.NvidiaDrs)), "no tweak uses a vendor driver API");
     }
 
     public static void TokensKeepOtherSettings()
@@ -171,27 +172,6 @@ static class Tests
         var run2 = eng2.Apply(new[] { t }, null, "test");
         eng2.Undo(run2);
         Assert.True(!sys2.ReadRegistry(RegHive.HKCU, key, "DirectXUserGlobalSettings").Exists, "value removed when it did not exist");
-    }
-
-    public static void NvidiaOnlyWhenPresent()
-    {
-        var t = Catalog.Find("performance.nvidia-gsync")!;
-        var none = new FakeSystem();
-        Assert.Equal(TweakStatus.NotApplicable, new Engine(none).Detect(t).Status);
-        Assert.Equal(0, new Engine(none).Apply(new[] { t }, null, "test").ChangedCount);
-
-        var sys = new FakeSystem { Nvidia = true };
-        var eng = new Engine(sys);
-        Assert.Equal(TweakStatus.On, eng.Detect(t).Status);
-        var run = eng.Apply(new[] { t }, null, "test");
-        Assert.Equal(0u, sys.Nv[0x1194F158]);
-        eng.Undo(run);
-        Assert.True(!sys.Nv.ContainsKey(0x1194F158), "override removed, driver default again");
-
-        sys.Nv[0x1194F158] = 2;
-        run = eng.Apply(new[] { t }, null, "test");
-        eng.Undo(run);
-        Assert.Equal(2u, sys.Nv[0x1194F158]);
     }
 
     public static void AppRemovalIsHonestAboutUndo()
@@ -640,6 +620,159 @@ static class Tests
                 Assert.Equal(want.Present, got.Present, sequential[i].Id + " present " + a);
                 Assert.Equal(want.Current, got.Current, sequential[i].Id + " current " + a);
             }
+        }
+    }
+
+
+    public static void SelectionProfileRoundTrip()
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal) { "telemetry.diagnostic-data", "ads.start", "updates.level.pause" };
+        var profile = SelectionProfile.FromSelection(Catalog, ids, pauseWeeks: 3);
+        Assert.Equal(1, profile.Version);
+        Assert.True(profile.Tweaks.Contains("telemetry.diagnostic-data"));
+        Assert.True(!profile.Tweaks.Contains("updates.level.pause"), "update level is stored separately");
+        Assert.Equal("updates.level.pause", profile.UpdateLevel);
+        Assert.Equal(3, profile.PauseWeeks);
+
+        var resolved = SelectionProfile.Parse(profile.ToJson()).Resolve(Catalog);
+        Assert.True(resolved.SelectedIds.Contains("telemetry.diagnostic-data"));
+        Assert.True(resolved.SelectedIds.Contains("updates.level.pause"));
+        Assert.True(!resolved.SelectedIds.Contains("updates.level.leave"));
+        Assert.Equal(3, resolved.PauseWeeks);
+        Assert.Equal(0, resolved.Unknown.Count);
+        Assert.Equal(0, resolved.NotApplicable.Count);
+    }
+
+    public static void SelectionProfileUnknownAndNotApplicableAreReported()
+    {
+        var profile = SelectionProfile.Parse("""
+            {"version":1,"tweaks":["telemetry.diagnostic-data","does.not.exist","ads.widgets"],"updateLevel":"updates.level.leave"}
+            """);
+        var resolved = profile.Resolve(Catalog, id => id != "ads.widgets");
+        Assert.True(resolved.SelectedIds.Contains("telemetry.diagnostic-data"));
+        Assert.True(resolved.SelectedIds.Contains("updates.level.leave"));
+        Assert.True(!resolved.SelectedIds.Contains("ads.widgets"));
+        Assert.True(!resolved.SelectedIds.Contains("does.not.exist"));
+        Assert.True(resolved.Unknown.Contains("does.not.exist"));
+        Assert.True(resolved.NotApplicable.Contains("ads.widgets"));
+    }
+
+    public static void CliHelpAndInvalidArguments()
+    {
+        var help = CliArgs.Parse(new[] { "/?" });
+        Assert.True(help.Help);
+        Assert.Equal(null, help.Error);
+        Assert.True(CliArgs.HelpText().Contains("Exit codes:"));
+        Assert.True(CliArgs.HelpText().Contains("/preset recommended|privacy|everything"));
+        Assert.True(!CliArgs.HelpText().Contains("minimal"));
+
+        var minimal = CliArgs.Parse(new[] { "/preset", "minimal", "/apply" });
+        Assert.True(minimal.Error is not null && minimal.Error.Contains("recommended, privacy or everything"), minimal.Error ?? "");
+        Assert.Equal(null, CliArgs.NormalizePreset("minimal"));
+
+        var missing = CliArgs.Parse(new[] { "/apply" });
+        Assert.True(missing.Error is not null && missing.Error.Contains("/preset or /profile"), missing.Error ?? "");
+
+        var both = CliArgs.Parse(new[] { "/preset", "recommended", "/profile", "x.json", "/apply" });
+        Assert.True(both.Error is not null && both.Error.Contains("not both"), both.Error ?? "");
+
+        var unknown = CliArgs.Parse(new[] { "/nope" });
+        Assert.True(unknown.Error is not null && unknown.Error.Contains("Unknown option"), unknown.Error ?? "");
+        Assert.Equal(CliExit.BadArgs, 3);
+        Assert.Equal(CliExit.BadProfile, 4);
+        Assert.Equal(CliExit.NothingToUndo, 5);
+    }
+
+    public static void CliApplyListAndUndoUseTheSameHistory()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "wbf-cli-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var sys = new FakeSystem();
+            var store = new HistoryStore(dir);
+            var output = new StringWriter();
+
+            Assert.Equal(CliExit.NotAdmin, CliRunner.Run(CliArgs.Parse(new[] { "/list" }), Catalog, sys, store, isAdmin: false, output, "0.1.4"));
+
+            output = new StringWriter();
+            var list = CliRunner.Run(CliArgs.Parse(new[] { "/list" }), Catalog, sys, store, isAdmin: true, output, "0.1.4");
+            Assert.Equal(CliExit.Ok, list);
+            Assert.True(output.ToString().Contains("telemetry.diagnostic-data"), "list shows tweak ids");
+
+            output = new StringWriter();
+            var missing = CliRunner.Run(CliArgs.Parse(new[] { "/profile", Path.Combine(dir, "missing.json"), "/apply", "/silent" }), Catalog, sys, store, true, output, "0.1.4");
+            Assert.Equal(CliExit.BadProfile, missing);
+
+            var profilePath = Path.Combine(dir, "sel.json");
+            SelectionProfile.FromSelection(Catalog, new[] { "telemetry.advertising-id", "updates.level.leave" }).SaveFile(profilePath);
+            // add an unknown id by hand
+            File.WriteAllText(profilePath, File.ReadAllText(profilePath).Replace("telemetry.advertising-id", "telemetry.advertising-id\", \"not.a.tweak"));
+
+            output = new StringWriter();
+            var apply = CliRunner.Run(CliArgs.Parse(new[] { "/profile", profilePath, "/apply", "/silent" }), Catalog, sys, store, true, output, "0.1.4");
+            Assert.Equal(CliExit.Ok, apply, output.ToString());
+            Assert.True(output.ToString().Contains("Unknown tweak in profile, skipped: not.a.tweak"), output.ToString());
+            var runs = store.LoadAll();
+            Assert.True(runs.Count == 1, "one history run: " + output);
+            Assert.True(runs[0].CanUndo);
+            Assert.Equal("0.1.4", runs[0].AppVersion);
+
+            output = new StringWriter();
+            var undo = CliRunner.Run(CliArgs.Parse(new[] { "/undo", "last" }), Catalog, sys, store, true, output, "0.1.4");
+            Assert.Equal(CliExit.Ok, undo, output.ToString());
+            Assert.True(!store.LoadAll()[0].CanUndo);
+
+            output = new StringWriter();
+            var nothing = CliRunner.Run(CliArgs.Parse(new[] { "/undo", "last" }), Catalog, sys, store, true, output, "0.1.4");
+            Assert.Equal(CliExit.NothingToUndo, nothing);
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    public static void LocaleJapaneseOverlaysCatalogAndFallsBack()
+    {
+        try
+        {
+            Loc.Initialize("en");
+            Assert.Equal("en", Loc.Language);
+            var enName = Loc.TweakField("telemetry.diagnostic-data", "name", "Disable diagnostic data");
+            Assert.Equal("Disable diagnostic data", enName);
+
+            Loc.Initialize("ja");
+            Assert.Equal("ja", Loc.Language);
+            Assert.True(Loc.IsJapanese);
+            Assert.Equal("診断データを無効にする", Loc.TweakField("telemetry.diagnostic-data", "name", "Disable diagnostic data"));
+            Assert.Equal("テレメトリとプライバシー", Loc.CategoryField("telemetry", "name", "Telemetry"));
+            Assert.Equal("1 週間一時停止する", Loc.OptionLabel("updates.level.pause", "1", "Pause for 1 week"));
+            Assert.Equal("安全", Loc.RiskText(Risk.Safe));
+            Assert.Equal("現在オン", Loc.Status(TweakStatus.On));
+            Assert.Equal("一時停止中", Loc.AppliedOrOff("updates.level.pause", "Paused"));
+            Assert.Equal("this.key.does.not.exist.ever", Loc.Get("this.key.does.not.exist.ever"));
+            Assert.True(Loc.Get("btn.about") == "このアプリについて");
+            Assert.True(Loc.UndoText(Catalog.Find("updates.level.pause")!).Contains("一時停止"));
+        }
+        finally
+        {
+            Loc.Initialize("en");
+        }
+    }
+
+    public static void LocaleFollowsWindowsLanguageUntilOverridden()
+    {
+        try
+        {
+            Assert.Equal("ja", Loc.Resolve("system", "ja-JP"));
+            Assert.Equal("en", Loc.Resolve("system", "en-US"));
+            Assert.Equal("en", Loc.Resolve("system", "de-DE"));
+            Assert.Equal("ja", Loc.Resolve("ja", "en-US"));
+            Assert.Equal("en", Loc.Resolve("en", "ja-JP"));
+        }
+        finally
+        {
+            Loc.Initialize("en");
         }
     }
 

@@ -1,0 +1,605 @@
+{
+  "categories": {
+    "telemetry": {
+      "name": "テレメトリとプライバシー",
+      "description": "この PC の使い方について Windows が収集し、Microsoft に送る情報を制御します。"
+    },
+    "apps": {
+      "name": "不要なアプリ",
+      "description": "削除できるプリインストール アプリです。Microsoft Store とシステムの構成要素は一覧に含まれません。"
+    },
+    "updates": {
+      "name": "Windows Update",
+      "description": "Windows Update をどの程度制御するかを選びます。まずレベルを 1 つ選び、その下のオプションを追加します。"
+    },
+    "onedrive": {
+      "name": "OneDrive",
+      "description": "OneDrive の自動起動、同期、エクスプローラーへの表示を止めるか、アプリ自体を削除します。"
+    },
+    "copilot": {
+      "name": "Copilot と AI",
+      "description": "Copilot、リコール、クリックして実行、および Edge、ペイント、メモ帳の AI 機能をオフにします。"
+    },
+    "ads": {
+      "name": "広告とおすすめ",
+      "description": "スタート、ロック画面、設定、エクスプローラー、検索に表示される広告、宣伝、おすすめを取り除きます。"
+    },
+    "services": {
+      "name": "サービス",
+      "description": "多くの PC では使われない、任意の Windows サービスです。"
+    },
+    "performance": {
+      "name": "パフォーマンス",
+      "description": "一部の PC で画面のちらつきや動作の遅れの原因になる、ディスプレイとゲームの設定です。"
+    }
+  },
+  "tweaks": {
+    "telemetry.diagnostic-data": {
+      "name": "診断データを無効にする",
+      "summary": "任意の利用状況データとデバイス データを Microsoft に送らないようにします。",
+      "description": "診断データ ポリシーを最も低いレベルに設定し、診断ログとメモリ ダンプを制限します。Home と Pro では、Windows が許可する最低レベルは「必須」のため、基本的なデバイス データは少量だけ送られます。どのアプリをどう使ったかといった任意のデータは、送られなくなります。",
+      "goodToKnow": "設定の診断ページに「一部の設定は組織によって管理されています」と表示されます。ポリシーを設定した場合の通常の表示です。"
+    },
+    "telemetry.diagtrack": {
+      "name": "Connected User Experiences and Telemetry を無効にする",
+      "summary": "診断データを収集して送信するサービス、DiagTrack をオフにします。",
+      "description": "Connected User Experiences and Telemetry（DiagTrack）は、利用状況、パフォーマンス、診断データを収集して Microsoft に送ります。オフにすると、ほとんどのバックグラウンド テレメトリが止まります。Windows は通常どおり動作します。",
+      "undo": "変更前のスタートアップの種類とレジストリの値を先に保存します。元に戻すとそれらを復元し、再起動後でもサービスを再度開始します。"
+    },
+    "telemetry.dmwappush": {
+      "name": "WAP プッシュ メッセージ ルーティング サービスを無効にする",
+      "summary": "デバイス管理と一部のテレメトリで使われる dmwappushservice をオフにします。",
+      "description": "デバイス管理ワイヤレス アプリケーション プロトコル（WAP）プッシュ メッセージ ルーティング サービスは、Intune などの会社のデバイス管理（MDM）からの管理メッセージを、この PC に届けます。一部のテレメトリもこれを使います。Home の PC では必要ありません。",
+      "goodToKnow": "職場や学校がこの PC を管理している場合は、オンのままにしてください。オフだと、管理メッセージが届かないことがあります。"
+    },
+    "telemetry.advertising-id": {
+      "name": "広告 ID を無効にする",
+      "summary": "アプリが共通の ID を使って、あなた向けの広告を表示できなくなります。",
+      "description": "Windows はユーザーごとに広告 ID を発行し、アプリはそれを読んでアプリをまたいだ追跡や、あなた向けの広告表示に使えます。これをオフにし、ポリシーですべてのユーザーにも使えないようにします。"
+    },
+    "telemetry.activity-history": {
+      "name": "アクティビティ履歴を無効にする",
+      "summary": "開いたアプリ、ファイル、サイトの一覧を Windows が残さないようにします。",
+      "description": "アクティビティ履歴は、アプリ、ファイル、ウェブページなど、PC での操作を記録し、Microsoft アカウントにアップロードすることもできます。記録とアップロードを両方止めます。"
+    },
+    "telemetry.tailored": {
+      "name": "カスタマイズされたエクスペリエンスを無効にする",
+      "summary": "Microsoft があなたのデータを使って、ヒントやおすすめを選ばないようにします。",
+      "description": "カスタマイズされたエクスペリエンスがオンだと、Microsoft は診断データを使ってヒント、広告、おすすめを選びます。これをオフにします。"
+    },
+    "telemetry.feedback": {
+      "name": "フィードバックの依頼を無効にする",
+      "summary": "Windows の評価やフィードバックを求めるポップアップを出さないようにします。",
+      "description": "フィードバックの頻度を「しない」に設定し、すべてのユーザーでフィードバック通知を非表示にします。フィードバック Hub は、自分で開けば使えます。"
+    },
+    "telemetry.inking": {
+      "name": "手描き入力と入力の個人用設定を無効にする",
+      "summary": "入力内容からの学習を止めます。候補はあまり個人向けではなくなります。",
+      "description": "Windows は入力や手書きから個人用の単語リストを作り、候補や認識の精度を上げます。オフにすると、このリストはアップロードされません。テキスト候補と手書き認識は使えますが、あなた向けの調整は弱くなります。"
+    },
+    "telemetry.speech": {
+      "name": "オンライン音声認識を無効にする",
+      "summary": "認識のために、音声が Microsoft に送られないようにします。",
+      "description": "オンライン音声認識は、音声を Microsoft に送って文字にします。オフにすると、音声入力など、オンライン認識が必要な機能は使えなくなります。オフラインの音声機能は引き続き使えます。"
+    },
+    "telemetry.app-launch": {
+      "name": "アプリ起動の追跡を無効にする",
+      "summary": "スタートと検索が、開く頻度でアプリを並べ替えないようにします。",
+      "description": "Windows は、スタートと検索であなたがよく使うアプリを表示するために、起動したアプリを追跡します。この追跡をオフにします。スタートの「よく使うアプリ」一覧は表示されなくなります。"
+    },
+    "telemetry.error-reporting": {
+      "name": "Windows エラー報告を無効にする",
+      "summary": "クラッシュ報告を Microsoft に送らないようにします。",
+      "description": "アプリや Windows がクラッシュすると、Windows エラー報告は Microsoft に報告を送り、修正案を出すことがあります。オフにすると報告は送られず、そうした修正案も届きません。"
+    },
+    "telemetry.tasks": {
+      "name": "テレメトリのスケジュール タスクをブロックする",
+      "summary": "Compatibility Appraiser、CEIP などのデータ収集タスクをオフにします。",
+      "description": "互換性と利用状況のデータを収集するスケジュール タスクを無効にします。対象は Microsoft Compatibility Appraiser、ProgramDataUpdater、カスタマー エクスペリエンス向上プログラムのタスク、ディスク診断データの収集、フィードバック タスクです。お使いの Windows のバージョンに存在しないタスクはスキップされます。",
+      "goodToKnow": "Compatibility Appraiser は、次の Windows バージョンに対応できるかを調べます。オフにすると、アップグレードの案内が遅くなるか、互換性の確認なしで案内されることがあります。"
+    },
+    "apps.bing-news": {
+      "name": "Microsoft ニュースを削除する",
+      "summary": "ニュース見出しのアプリです。",
+      "description": "この PC のすべてのユーザーからMicrosoft ニュースを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.BingNews。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.bing-weather": {
+      "name": "天気を削除する",
+      "summary": "天気アプリです。ウィジェットの天気は別です。",
+      "description": "この PC のすべてのユーザーから天気を削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.BingWeather。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.get-help": {
+      "name": "ヒントとサポート（Get Help）を削除する",
+      "summary": "Microsoft サポートのチャット アプリです。",
+      "description": "この PC のすべてのユーザーからヒントとサポート（Get Help）を削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.GetHelp。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.tips": {
+      "name": "ヒントを削除する",
+      "summary": "Windows のヒントと使い方を表示します。",
+      "description": "この PC のすべてのユーザーからヒントを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.Getstarted。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.solitaire": {
+      "name": "Microsoft Solitaire Collectionを削除する",
+      "summary": "広告付きのカード ゲームです。任意のサブスクリプションもあります。",
+      "description": "この PC のすべてのユーザーからMicrosoft Solitaire Collectionを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.MicrosoftSolitaireCollection。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.office-hub": {
+      "name": "Microsoft 365（Office）アプリを削除する",
+      "summary": "Microsoft 365 のランチャーです。インストール済みの Office アプリには影響しません。",
+      "description": "この PC のすべてのユーザーからMicrosoft 365（Office）アプリを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.MicrosoftOfficeHub。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.people": {
+      "name": "Peopleを削除する",
+      "summary": "以前の連絡先アプリです。",
+      "description": "この PC のすべてのユーザーからPeopleを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.People。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.feedback-hub": {
+      "name": "フィードバック Hubを削除する",
+      "summary": "Microsoft にフィードバックを送るアプリです。",
+      "description": "この PC のすべてのユーザーからフィードバック Hubを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.WindowsFeedbackHub。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.maps": {
+      "name": "マップを削除する",
+      "summary": "オフライン地図アプリです。Microsoft は提供を終了しています。",
+      "description": "この PC のすべてのユーザーからマップを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.WindowsMaps。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.movies-tv": {
+      "name": "映画 & テレビを削除する",
+      "summary": "動画ストアと再生アプリです。メディア プレーヤーでも動画は再生できます。",
+      "description": "この PC のすべてのユーザーから映画 & テレビを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.ZuneVideo。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.clipchamp": {
+      "name": "Clipchampを削除する",
+      "summary": "オンラインの動画編集アプリです。",
+      "description": "この PC のすべてのユーザーからClipchampを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Clipchamp.Clipchamp。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.cortana": {
+      "name": "Cortanaを削除する",
+      "summary": "以前の音声アシスタントです。Microsoft は提供を終了しています。",
+      "description": "この PC のすべてのユーザーからCortanaを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.549981C3F5F10。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.skype": {
+      "name": "Skypeを削除する",
+      "summary": "Skype は 2025 年に Microsoft によって終了しました。",
+      "description": "この PC のすべてのユーザーからSkypeを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.SkypeApp。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.mixed-reality": {
+      "name": "Mixed Reality ポータルを削除する",
+      "summary": "Windows Mixed Reality ヘッドセットを使う場合だけ必要です。",
+      "description": "この PC のすべてのユーザーからMixed Reality ポータルを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.MixedReality.Portal。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.3d-viewer": {
+      "name": "3D ビューアーを削除する",
+      "summary": "3D モデルを見るアプリです。",
+      "description": "この PC のすべてのユーザーから3D ビューアーを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.Microsoft3DViewer。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.paint-3d": {
+      "name": "ペイント 3Dを削除する",
+      "summary": "提供が終了した 3D 描画アプリです。通常のペイントには影響しません。",
+      "description": "この PC のすべてのユーザーからペイント 3Dを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.MSPaint。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.power-automate": {
+      "name": "Power Automateを削除する",
+      "summary": "デスクトップ操作を自動化するツールです。",
+      "description": "この PC のすべてのユーザーからPower Automateを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.PowerAutomateDesktop。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.family": {
+      "name": "Microsoft Family Safetyを削除する",
+      "summary": "保護者による制限のアプリです。ファミリー設定はオンラインで引き続き使えます。",
+      "description": "この PC のすべてのユーザーからMicrosoft Family Safetyを削除し、新しいアカウントにもインストールされないようにします。パッケージ: MicrosoftCorporationII.MicrosoftFamily。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.dev-home": {
+      "name": "Dev Homeを削除する",
+      "summary": "開発者向けダッシュボードです。Microsoft は提供を終了しています。",
+      "description": "この PC のすべてのユーザーからDev Homeを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.Windows.DevHome。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.bing-search": {
+      "name": "Bing 検索を削除する",
+      "summary": "Windows 向けの Bing ウェブ検索アドオンです。",
+      "description": "この PC のすべてのユーザーからBing 検索を削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.BingSearch。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.teams": {
+      "name": "Microsoft Teams（個人用）を削除する",
+      "summary": "無料の Teams アプリです。会社が入れた仕事用 Teams は削除しません。",
+      "description": "この PC のすべてのユーザーからMicrosoft Teams（個人用）を削除し、新しいアカウントにもインストールされないようにします。パッケージ: MSTeams, MicrosoftTeams。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.outlook": {
+      "name": "Outlook（新しい）を削除する",
+      "summary": "新しい Outlook アプリです。Office のクラシック Outlook には影響しません。",
+      "description": "この PC のすべてのユーザーからOutlook（新しい）を削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.OutlookForWindows。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.onenote": {
+      "name": "OneNote for Windows 10を削除する",
+      "summary": "以前の OneNote アプリです。Microsoft 365 の OneNote には影響しません。",
+      "description": "この PC のすべてのユーザーからOneNote for Windows 10を削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.Office.OneNote。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.todo": {
+      "name": "Microsoft To Doを削除する",
+      "summary": "タスク一覧アプリです。リストは Microsoft アカウントに残ります。",
+      "description": "この PC のすべてのユーザーからMicrosoft To Doを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.Todos。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.media-player": {
+      "name": "メディア プレーヤーを削除する",
+      "summary": "Windows 11 の標準の音楽・動画プレーヤーです。",
+      "description": "この PC のすべてのユーザーからメディア プレーヤーを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.ZuneMusic。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.sound-recorder": {
+      "name": "サウンド レコーダーを削除する",
+      "summary": "音声を録音するアプリです。",
+      "description": "この PC のすべてのユーザーからサウンド レコーダーを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.WindowsSoundRecorder。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.clock": {
+      "name": "時計（アラーム）を削除する",
+      "summary": "アラーム、タイマー、フォーカス セッションです。",
+      "description": "この PC のすべてのユーザーから時計（アラーム）を削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.WindowsAlarms。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.sticky-notes": {
+      "name": "Sticky Notesを削除する",
+      "summary": "メモ アプリです。同期していれば、メモは Microsoft アカウントに残ります。",
+      "description": "この PC のすべてのユーザーからSticky Notesを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.MicrosoftStickyNotes。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.quick-assist": {
+      "name": "クイック アシストを削除する",
+      "summary": "遠隔サポートのツールです。詐欺にも使われるため、削除する人もいます。",
+      "description": "この PC のすべてのユーザーからクイック アシストを削除し、新しいアカウントにもインストールされないようにします。パッケージ: MicrosoftCorporationII.QuickAssist。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.phone-link": {
+      "name": "スマホ同期を削除する",
+      "summary": "スマートフォンを PC に接続します。",
+      "description": "この PC のすべてのユーザーからスマホ同期を削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.YourPhone, MicrosoftWindows.CrossDevice。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.camera": {
+      "name": "カメラを削除する",
+      "summary": "カメラ アプリです。ほかのアプリはウェブカメラを引き続き使えます。",
+      "description": "この PC のすべてのユーザーからカメラを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.WindowsCamera。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.sponsored": {
+      "name": "宣伝用のサードパーティ アプリを削除する",
+      "summary": "Spotify、Disney+、Facebook、Instagram、TikTok、Prime Video、Candy Crush、Netflix、WhatsApp、LinkedIn です。",
+      "description": "Windows がインストールしたりピン留めしたりする宣伝用のサードパーティ アプリを削除します。対象は Spotify、Disney+、Facebook、Instagram、TikTok、Prime Video、Candy Crush、Netflix、WhatsApp、LinkedIn です。自分でインストールして使っているアプリがある場合は、チェックを外してください。この PC にないパッケージはスキップされます。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.xbox": {
+      "name": "Xbox アプリを削除する",
+      "summary": "Xbox アプリ、ゲーム バー、Xbox のサインインです。一部の PC ゲームや Game Pass にはこれらが必要です。",
+      "description": "この PC のすべてのユーザーからXbox アプリを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.GamingApp, Microsoft.XboxGamingOverlay, Microsoft.XboxIdentityProvider, Microsoft.XboxSpeechToTextOverlay, Microsoft.Xbox.TCUI, Microsoft.XboxApp。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.photos": {
+      "name": "フォトを削除する",
+      "summary": "標準の画像ビューアーです。ないと、画像は別のアプリで開くか、開けなくなります。",
+      "description": "この PC のすべてのユーザーからフォトを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.Windows.Photos。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.calculator": {
+      "name": "電卓を削除する",
+      "summary": "Windows の電卓です。残しておく人がほとんどです。",
+      "description": "この PC のすべてのユーザーから電卓を削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.WindowsCalculator。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.notepad": {
+      "name": "メモ帳を削除する",
+      "summary": "テキスト エディターです。残しておく人がほとんどです。AI 機能は「Copilot と AI」でオフにできます。",
+      "description": "この PC のすべてのユーザーからメモ帳を削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.WindowsNotepad。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.paint": {
+      "name": "ペイントを削除する",
+      "summary": "ペイントです。AI 機能は「Copilot と AI」でオフにできます。",
+      "description": "この PC のすべてのユーザーからペイントを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.Paint。",
+      "appliedLabel": "未インストール"
+    },
+    "apps.snipping-tool": {
+      "name": "切り取り & スケッチを削除する",
+      "summary": "Win+Shift+S や Print Screen キーで使う画面キャプチャ ツールです。",
+      "description": "この PC のすべてのユーザーから切り取り & スケッチを削除し、新しいアカウントにもインストールされないようにします。パッケージ: Microsoft.ScreenSketch。",
+      "appliedLabel": "未インストール"
+    },
+    "updates.level.leave": {
+      "name": "このままにする",
+      "summary": "更新のダウンロードとインストールのタイミングは Windows が決めます。何も変更しません。",
+      "description": "WinBloatFree は Windows Update に手を付けません。以前にレベルを設定して、Windows を元の動作に戻したい場合は、「元に戻す / 履歴」でその実行を元に戻してください。"
+    },
+    "updates.level.pause": {
+      "name": "更新を一時停止する",
+      "summary": "決めた期間、すべての更新を止めます。期間が終わると、自動的に再開します。",
+      "description": "設定の「一時停止」ボタンと同じ方法で、機能更新プログラムと品質更新プログラムを一時停止します。期間が終わると、Windows は見送っていた更新をインストールし、再び一時停止できるようになります。",
+      "appliedLabel": "一時停止中",
+      "goodToKnow": "Windows では最大 5 週間まで止められます。途中で再開する場合は、設定 > Windows Update からできます。",
+      "undo": "元に戻すと一時停止の日付が削除され、更新はすぐに再開されます。",
+      "options": {
+        "1": "1 週間一時停止する",
+        "2": "2 週間一時停止する",
+        "3": "3 週間一時停止する",
+        "4": "4 週間一時停止する",
+        "5": "5 週間一時停止する"
+      }
+    },
+    "updates.level.security": {
+      "name": "セキュリティ更新のみ",
+      "summary": "毎月のセキュリティ修正はインストールします。オプションの更新、プレビュー、新機能はスキップします。",
+      "description": "新しい Windows バージョン（機能更新プログラム）を 365 日間延期し、ドライバー更新を Windows Update から外し、プレビュー ビルドをオフにします。セキュリティ修正を含む毎月の品質更新プログラムは、通常どおりインストールされます。",
+      "appliedLabel": "有効",
+      "goodToKnow": "Windows Home は機能更新の延期を無視します。Home では、代わりに「機能アップグレードとドライバーをブロックする」を使ってください。"
+    },
+    "updates.level.block": {
+      "name": "機能アップグレードとドライバーをブロックする",
+      "summary": "今の Windows バージョンと今のドライバーのままにします。セキュリティ修正はインストールされます。",
+      "description": "この PC を、今使っている Windows バージョンに固定し、Windows Update がドライバーを置き換えないようにします。毎月のセキュリティ更新と品質更新は、通常どおりインストールされます。",
+      "appliedLabel": "有効",
+      "goodToKnow": "各 Windows バージョンがセキュリティ修正を受けられる期間は限られています（Windows 11 の Home と Pro では 24 か月）。その前に、この設定を元に戻すか、新しいバージョンを選んでください。そうしないと、PC はセキュリティ修正を受け取れなくなります。",
+      "undo": "これらの値は、通常は今は存在しません。元に戻すと削除され、Windows は通常の更新の動作に戻ります。"
+    },
+    "updates.level.off": {
+      "name": "完全にオフ",
+      "summary": "更新サービスを止めます。セキュリティ修正を含め、あらゆる更新が止まります。",
+      "description": "ポリシーで自動更新をオフにし、Windows Update、Update Orchestrator、Windows Update Medic の各サービスと、開始用のスケジュール タスクを無効にします。元に戻すまで、何もダウンロードもインストールもされません。",
+      "appliedLabel": "有効",
+      "warning": "PC はセキュリティ修正を受け取れなくなり、Microsoft Defender も新しいウイルス定義を受け取れなくなることがあります。オフラインの PC やテスト用のマシンでのみ使ってください。",
+      "goodToKnow": "Windows は Update Medic サービスを保護しています。Windows がその 1 つの変更を拒否しても、ほかの変更は適用され、結果画面にその旨が表示されます。"
+    },
+    "updates.no-auto-restart": {
+      "name": "サインイン中は自動で再起動しない",
+      "summary": "自分で再起動するまで、Windows は再起動を待ちます。",
+      "description": "再起動が必要な更新は、誰かがサインインしているあいだは、自分で再起動するまで待ちます。"
+    },
+    "updates.no-p2p": {
+      "name": "インターネット上のほかの PC と更新を共有しない",
+      "summary": "更新は Microsoft からのみ取得し、ほかの PC からは取得しません。",
+      "description": "配信の最適化は、更新の一部をほかの PC からダウンロードしたり、自分のダウンロードをほかの PC にアップロードしたりできます。この設定では、Microsoft のサーバーだけを使うようにします。"
+    },
+    "updates.no-early-features": {
+      "name": "準備でき次第の新機能を受け取らない",
+      "summary": "「利用可能になり次第、最新の更新プログラムを入手する」のスイッチをオフにします。",
+      "description": "このスイッチがオンだと、Windows は毎月の更新を通じて新機能を早めにオンにします。オフにすると、より広く検証されたあとで届きます。"
+    },
+    "onedrive.startup": {
+      "name": "Windows 起動時に OneDrive を起動しない",
+      "summary": "サインイン時に OneDrive が開かないようにします。",
+      "description": "スタートアップ プログラムから OneDrive の項目を削除します。自分で開いた場合は、OneDrive は使えます。",
+      "undo": "スタートアップの項目を先に保存します。元に戻すと、それを復元します。"
+    },
+    "onedrive.navpane": {
+      "name": "エクスプローラーのサイドバーから OneDrive を外す",
+      "summary": "エクスプローラー左ペインの OneDrive 項目を非表示にします。",
+      "description": "お使いのアカウントで、エクスプローラーのナビゲーション ウィンドウから OneDrive を非表示にします。OneDrive フォルダーとファイルはそのまま残ります。"
+    },
+    "onedrive.no-backup-prompt": {
+      "name": "「フォルダーをバックアップ」の案内を止める",
+      "summary": "デスクトップ、ドキュメント、ピクチャをクラウドへ移す案内を、OneDrive が出さないようにします。",
+      "description": "ポリシーで OneDrive のフォルダー バックアップ（Known Folder Move）をブロックし、デスクトップ、ドキュメント、ピクチャを移す案内を出さないようにします。すでに移したフォルダーはそのままです。"
+    },
+    "onedrive.disable-sync": {
+      "name": "OneDrive の同期を無効にする",
+      "summary": "この PC で OneDrive がファイルを同期しないようにします。",
+      "description": "すべてのユーザーで OneDrive の同期を止めるポリシーを設定します。すでに PC 上にあるファイルはそのまま残ります。オンラインのみのファイルはクラウドに残り、元に戻すまでこの PC からは開けません。",
+      "goodToKnow": "同期をオフにする前に、すべてをこのデバイスに残したい場合は、OneDrive フォルダーを右クリックして「このデバイス上で常に保持する」を選んでください。"
+    },
+    "onedrive.uninstall": {
+      "name": "OneDrive をアンインストールする",
+      "summary": "Microsoft 純正のアンインストーラーで OneDrive アプリを削除します。",
+      "description": "OneDrive を終了し、Windows に登録されているアンインストーラーを実行します。この PC の OneDrive フォルダー内のファイルは削除されず、クラウド上のファイルも削除されません。",
+      "appliedLabel": "未インストール",
+      "undo": "元に戻すと、Windows に付属している OneDrive のインストーラーが残っていれば、それを実行します。ない場合は、microsoft.com から OneDrive をダウンロードしてください。"
+    },
+    "copilot.policy": {
+      "name": "Windows Copilot をオフにする",
+      "summary": "ポリシーで Copilot のサイドバーをオフにし、タスクバーのボタンを非表示にします。",
+      "description": "このユーザーと PC に「Windows Copilot をオフにする」ポリシーを設定し、タスクバーの Copilot ボタンを非表示にします。以前から組み込まれている Copilot はこのポリシーに従います。新しい Copilot アプリは従わないため、「Copilot アプリを削除する」にもチェックを入れてください。"
+    },
+    "copilot.app": {
+      "name": "Copilot アプリを削除する",
+      "summary": "すべてのユーザーから Copilot アプリをアンインストールします。",
+      "description": "すべてのユーザーと新しいアカウントから、Copilot アプリのパッケージを削除します。新しいキーボードの Copilot キーは、検索を開くか、何もしなくなります。",
+      "appliedLabel": "未インストール"
+    },
+    "copilot.recall": {
+      "name": "リコールを無効にする",
+      "summary": "リコールが画面のスナップショットを撮らないようにし、機能自体を削除します。",
+      "description": "リコールは画面のスナップショットを保存し、あとから検索できるようにします。すべてのユーザーでスナップショットをオフにし、Windows にリコール機能の削除を指示します。リコールがあるのは Copilot+ PC だけです。ほかの PC では、目に見える変化はありません。",
+      "goodToKnow": "元に戻したあと、設定 > システム > オプション機能、または Windows の機能から、リコールを再度追加する必要がある場合があります。"
+    },
+    "copilot.click-to-do": {
+      "name": "クリックして実行を無効にする",
+      "summary": "Copilot+ PC の AI 操作オーバーレイをオフにします。",
+      "description": "クリックして実行は、画面上の内容を見て、テキストや画像に対する AI 操作を提案します。すべてのユーザーでオフにします。この機能があるのは Copilot+ PC だけです。"
+    },
+    "copilot.edge": {
+      "name": "Microsoft Edge の Copilot をオフにする",
+      "summary": "Edge の Copilot サイドバーを非表示にし、ページの読み取りを止めます。",
+      "description": "Edge のポリシーで、Copilot があるサイドバーをオフにし、表示中のページを Copilot が読まないようにし、文章作成ヘルパー「Compose」をオフにします。",
+      "goodToKnow": "Edge に「お使いのブラウザーは組織によって管理されています」と表示されます。ポリシーがあるときの、Edge の通常の表示です。"
+    },
+    "copilot.paint": {
+      "name": "ペイントの AI をオフにする",
+      "summary": "Cocreator、Image Creator、生成塗りつぶし、生成消しゴムをオフにします。",
+      "description": "ペイントのポリシーで、AI による画像機能をオフにします。通常の描画と編集には影響しません。"
+    },
+    "copilot.notepad": {
+      "name": "メモ帳の AI をオフにする",
+      "summary": "メモ帳の書き換え、要約などの AI 機能をオフにします。",
+      "description": "メモ帳のポリシーで AI 機能をオフにします。メモ帳は通常のテキスト エディターとして動作します。"
+    },
+    "ads.start": {
+      "name": "スタート メニューのおすすめをオフにする",
+      "summary": "スタートにおすすめアプリやヒントを出さないようにします。",
+      "description": "スタートのアプリのおすすめ、ヒントやショートカット、新しいアプリの案内、アカウントに関する通知をオフにします。"
+    },
+    "ads.lock-screen": {
+      "name": "ロック画面のヒントと豆知識をオフにする",
+      "summary": "ロック画面からヒント、テクニック、広告を取り除きます。",
+      "description": "ロック画面の豆知識、ヒント、テクニックをオフにします。Windows スポットライトを含むロック画面の画像はそのままです。"
+    },
+    "ads.settings": {
+      "name": "設定アプリのおすすめをオフにする",
+      "summary": "設定アプリに推奨コンテンツを出さないようにします。",
+      "description": "設定の一部のページに表示される、推奨コンテンツと宣伝をオフにします。"
+    },
+    "ads.tips": {
+      "name": "Windows のヒントと初期設定の案内をオフにする",
+      "summary": "「Windows をもっと活用する」やようこそ画面を出さないようにします。",
+      "description": "Windows の使用中に出るヒントとおすすめ、更新後のようこそ画面、「デバイスの設定を完了する」画面をオフにします。"
+    },
+    "ads.explorer": {
+      "name": "エクスプローラーの広告をオフにする",
+      "summary": "エクスプローラーに OneDrive や Microsoft 365 の宣伝を出さないようにします。",
+      "description": "同期プロバイダーの通知をオフにします。Windows はこれを使って、エクスプローラーに OneDrive や Microsoft 365 の案内を表示します。"
+    },
+    "ads.bing": {
+      "name": "スタート検索の Bing をオフにする",
+      "summary": "スタート検索は、この PC 内の結果だけを表示します。",
+      "description": "スタート検索が入力内容を Bing に送ったり、ウェブの結果を表示したりしないようにします。アプリ、ファイル、設定の検索は、これまでどおり動作します。"
+    },
+    "ads.search-highlights": {
+      "name": "検索のハイライトをオフにする",
+      "summary": "検索ボックスの毎日の画像と、話題の検索を取り除きます。",
+      "description": "検索のハイライトをオフにします。検索ボックスと検索ホームに表示される、入れ替わるイラストや話題のコンテンツが消えます。"
+    },
+    "ads.widgets": {
+      "name": "ウィジェットとニュースをオフにする",
+      "summary": "タスクバーからウィジェット盤とニュース フィードを取り除きます。",
+      "description": "ポリシーですべてのユーザーに対し、Windows 11 のニュース フィード付きウィジェットと、Windows 10 のニュースと関心事項をオフにします。"
+    },
+    "ads.suggested-apps": {
+      "name": "おすすめアプリの自動インストールを止める",
+      "summary": "Windows が宣伝アプリを勝手にインストールしないようにします。",
+      "description": "おすすめのアプリやゲームの静かなインストールを止め、それらを追加するコンシューマー エクスペリエンスをオフにします。すでに入っているアプリはそのままです。「不要なアプリ」から削除できます。",
+      "goodToKnow": "コンシューマー エクスペリエンスのポリシーが完全に効くのは、Enterprise と Education だけです。ほかの値は Home と Pro でも有効です。"
+    },
+    "ads.notifications": {
+      "name": "おすすめの通知をオフにする",
+      "summary": "Windows の使い方を勧める通知を出さないようにします。",
+      "description": "機能や設定を宣伝するために Windows が送る、「おすすめ」の通知をオフにします。"
+    },
+    "services.fax": {
+      "name": "Fax を無効にする",
+      "summary": "ファクス サービスをオフにします。",
+      "description": "この PC に接続したモデムでファクスを送受信する場合だけ必要です。"
+    },
+    "services.maps": {
+      "name": "ダウンロードしたマップの管理を無効にする",
+      "summary": "オフライン地図用のサービスをオフにします。",
+      "description": "オフライン用にダウンロードした地図を管理します。マップ アプリを削除したあとは、必要ありません。"
+    },
+    "services.retail-demo": {
+      "name": "リテール デモを無効にする",
+      "summary": "店舗デモ モードのサービスをオフにします。",
+      "description": "お店の展示用 PC でのみ使われます。"
+    },
+    "services.remote-registry": {
+      "name": "Remote Registry を無効にする",
+      "summary": "ほかのコンピューターが、この PC のレジストリを編集できないようにします。",
+      "description": "ほかのコンピューターのユーザーが、この PC のレジストリを変更できるようにします。ほとんどの PC では最初から無効で、その方が安全です。"
+    },
+    "services.wmp-network": {
+      "name": "Windows Media Player のネットワーク共有を無効にする",
+      "summary": "Windows Media Player レガシからのメディア共有をオフにします。",
+      "description": "Windows Media Player レガシを通じて、メディア ライブラリをネットワーク上のほかのデバイスと共有します。"
+    },
+    "services.diag-hub": {
+      "name": "Diagnostics Hub コレクターを無効にする",
+      "summary": "開発者ツールが使う診断コレクターをオフにします。",
+      "description": "Visual Studio などの開発者ツール向けに、リアルタイムの診断イベントを収集します。アプリのプロファイリングをする場合は、オンのままにしてください。"
+    },
+    "services.link-tracking": {
+      "name": "Distributed Link Tracking Client を無効にする",
+      "summary": "ネットワーク ドライブ上で移動したファイルの追跡をオフにします。",
+      "description": "ネットワーク上の NTFS ドライブ間でリンク先のファイルが移動しても、ショートカットが使えるようにします。家庭ではほとんど必要ありません。"
+    },
+    "services.insider": {
+      "name": "Windows Insider サービスを無効にする",
+      "summary": "Windows Insider Program のサービスをオフにします。",
+      "description": "プレビュー ビルドを使う Windows Insider Program に参加している場合だけ必要です。"
+    },
+    "services.geolocation": {
+      "name": "地理位置情報サービスを無効にする",
+      "summary": "すべてのアプリで位置情報をオフにします。",
+      "description": "天気やマップなどのアプリ、および「デバイスを探す」のために、この PC の位置を調べます。オフにすると、どのアプリも位置情報を取得できません。"
+    },
+    "services.error-reporting": {
+      "name": "Windows エラー報告サービスを無効にする",
+      "summary": "クラッシュ報告を送るサービスをオフにします。",
+      "description": "クラッシュの報告を Microsoft に送り、解決策を調べます。オフにすると報告は送られず、提案される修正も届きません。"
+    },
+    "services.phone": {
+      "name": "電話サービスを無効にする",
+      "summary": "アプリ向けの電話状態をオフにします。",
+      "description": "デバイス上の電話状態を管理します。通話ではスマホ同期がこれを使います。"
+    },
+    "services.sysmain": {
+      "name": "SysMain（Superfetch）を無効にする",
+      "summary": "Windows がアプリをメモリにあらかじめ読み込まないようにします。",
+      "description": "SysMain はよく使うアプリを学習し、メモリにあらかじめ読み込みます。高速な SSD では効果は小さく、ハード ディスクでは、オフにするとアプリの起動が遅くなることがあります。"
+    },
+    "services.xbox": {
+      "name": "Xbox サービスを無効にする",
+      "summary": "Xbox のサインイン、クラウド セーブ、ネットワークをオフにします。",
+      "description": "Xbox Live Auth Manager、Xbox Live Game Save、Xbox Live Networking Service をオフにします。Xbox のサインインやクラウド セーブを使うゲームは動作しません。コントローラーは使えます。"
+    },
+    "services.search": {
+      "name": "Windows Search のインデックス作成を無効にする",
+      "summary": "検索用のファイルのインデックス作成を止めます。",
+      "description": "インデクサーは、ファイルとメールの高速な検索用インデックスを保ちます。オフにすると、スタート、エクスプローラー、Outlook での検索は遅く、結果も少なくなります。"
+    },
+    "services.print-spooler": {
+      "name": "Print Spooler を無効にする",
+      "summary": "印刷をオフにします。",
+      "description": "PDF への印刷を含む、あらゆる印刷に必要です。印刷をまったく使わない場合にだけオフにしてください。"
+    },
+    "services.biometrics": {
+      "name": "Windows 生体認証サービスを無効にする",
+      "summary": "指紋と顔によるサインインをオフにします。",
+      "description": "Windows Hello の指紋と顔によるサインインに必要です。PIN とパスワードによるサインインは使えます。"
+    },
+    "performance.windows-vrr": {
+      "name": "Windows の可変リフレッシュ レートをオフにする",
+      "summary": "デスクトップやウィンドウ表示のアプリで起きる、ちらつきや極端に低いフレーム レートを改善します。どの GPU でも対象です。",
+      "description": "Windows は、可変リフレッシュ レート（G-SYNC、FreeSync、Adaptive-Sync）を、自身では対応していない DirectX 11 および 12 のゲームにも適用できます。一部の PC では、デスクトップやウィンドウ表示のアプリがちらついたり、点滅したり、1 fps 近くまで極端に遅くなったりします。オフにすると、それが改善されます。自身で VRR に対応しているゲームは、引き続きそれを使います。これは、設定 > システム > ディスプレイ > グラフィックスにある「可変リフレッシュ レート」のスイッチで、どのグラフィックス カードでも使えます。",
+      "goodToKnow": "設定にこのスイッチが表示されるのは、モニターとドライバーが VRR に対応している場合だけです。「ウィンドウゲームの最適化」や Auto HDR など、同じ値に保存されているほかのグラフィックス設定は、そのまま維持されます。",
+      "undo": "DirectXUserGlobalSettings の値全体を先に保存します。元に戻すと、保存した内容をそのまま戻すか、もともと無かった場合は削除します。"
+    },
+    "performance.hags": {
+      "name": "ハードウェア アクセラレータによる GPU スケジューリングをオフにする",
+      "summary": "GPU が自身の処理をスケジュールしないようにします。一部の PC では、ちらつき、フレーム落ち、極端に低い fps の原因になります。再起動が必要です。",
+      "description": "ハードウェア アクセラレータによる GPU スケジューリング（HAGS）は、Windows ではなくグラフィックス カード自身が処理をスケジュールできるようにします。一部の PC やドライバーでは、ちらつき、フレーム落ち、極端に低い fps の原因になります。オフにする操作は、設定 > システム > ディスプレイ > グラフィックス > グラフィックスの詳細設定にある「ハードウェア アクセラレータによる GPU スケジューリング」のスイッチと同じです。Windows の可変リフレッシュ レートのスイッチとは別です。変更を反映するには再起動が必要です。このスイッチは、GPU とドライバーが対応している場合にだけ表示されます。",
+      "goodToKnow": "設定にスイッチが無い場合、GPU またはドライバーが対応していないことがあります。この設定を一度も変えていない場合、Windows はオフのままにし、この項目はすでにオフと表示されます。",
+      "undo": "変更前の HwSchMode の値を先に保存します。元に戻すと、その値を戻すか、もともと無かった場合は削除します。"
+    },
+    "performance.game-dvr": {
+      "name": "バックグラウンドのゲーム録画をオフにする",
+      "summary": "ゲーム バーがバックグラウンドでゲーム画面を録画しないようにします。",
+      "description": "Game DVR をオフにします。これは、クリップを保存できるように、直近数分のゲーム画面を録画し続けます。オフにすると、ゲーム中の GPU とディスクの使用をいくらか減らせます。Xbox ゲーム バーは Win+G で開けます。"
+    }
+  }
+}

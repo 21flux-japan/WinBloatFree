@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Globalization;
+using Microsoft.Win32;
 using System.Security.Principal;
 using System.Windows;
 using System.Windows.Input;
@@ -17,6 +19,8 @@ public sealed class MainViewModel : Observable
     readonly Engine _engine;
     readonly HistoryStore _store;
     readonly Dictionary<string, TweakVM> _byId = new();
+    readonly AppSettings _settings;
+    readonly string _windowsUi;
     bool _suppress;
 
     public MainViewModel(ISystemAccess sys, TweakCatalog catalog, HistoryStore store)
@@ -25,6 +29,17 @@ public sealed class MainViewModel : Observable
         _catalog = catalog;
         _engine = new Engine(sys);
         _store = store;
+        _settings = AppSettings.Load();
+        _windowsUi = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        Loc.Initialize(_settings.Language, _windowsUi);
+        ApplyCulture();
+        Ui = new UiText();
+        LanguageOptions = new[]
+        {
+            new LanguageOption(Loc.System, "lang.system"),
+            new LanguageOption(Loc.English, "lang.en"),
+            new LanguageOption(Loc.Japanese, "lang.ja"),
+        };
         foreach (var c in catalog.Categories)
         {
             var vms = c.Tweaks.Select(t => new TweakVM(t, c.Name, this)).ToList();
@@ -59,8 +74,11 @@ public sealed class MainViewModel : Observable
         OpenHistoryFolderCommand = new RelayCommand(() => OpenFolder(_store.Directory));
         RefreshCommand = new RelayCommand(async () => await DetectAllAsync(), () => !IsBusy);
         ToggleThemeCommand = new RelayCommand(() => IsDark = !IsDark);
+        SaveProfileCommand = new RelayCommand(SaveProfile, () => !IsBusy);
+        LoadProfileCommand = new RelayCommand(LoadProfile, () => !IsBusy);
 
         RefreshRestoreState(setDefault: true);
+        StatusLine = Loc.Get("status.checkingPc");
         ApplyPreset(Preset.Recommended);
         ShowCategory(Categories[0]);
         LoadHistory();
@@ -70,9 +88,63 @@ public sealed class MainViewModel : Observable
 
     public string OsText { get; }
     public bool IsAdmin { get; }
-    public string AdminText => IsAdmin ? "Running as administrator" : "Not running as administrator";
+    public string AdminText => IsAdmin ? Loc.Get("admin.yes") : Loc.Get("admin.no");
     public string VersionText => "v" + AppVersion;
     public string HistoryDirectory => _store.Directory;
+    public UiText Ui { get; }
+    public IReadOnlyList<LanguageOption> LanguageOptions { get; }
+
+    public string LanguagePreference
+    {
+        get => Loc.Preference;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value) || value == Loc.Preference) return;
+            Loc.SetPreference(value, _windowsUi);
+            _settings.Language = Loc.Preference;
+            _settings.Save();
+            ApplyCulture();
+            RefreshLocale();
+        }
+    }
+
+    static void ApplyCulture()
+    {
+        var culture = new CultureInfo(Loc.IsJapanese ? "ja-JP" : "en-US");
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+    }
+
+    void RefreshLocale()
+    {
+        Ui.Refresh();
+        foreach (var o in LanguageOptions) o.Refresh();
+        foreach (var c in Categories) c.RefreshLocale();
+        foreach (var r in Runs) r.Refresh();
+        Raise(nameof(AdminText), nameof(AboutTitle), nameof(AboutBody), nameof(AboutLicense), nameof(AboutVersion),
+              nameof(RestoreCheckLabel), nameof(RestoreCheckHint), nameof(ReviewBackupText),
+              nameof(PendingText), nameof(PendingCategoriesText), nameof(RunsText),
+              nameof(LanguagePreference), nameof(StatusLine));
+        if (_view == "history")
+        {
+            PageTitle = Loc.Get("page.history");
+            PageSubtitle = Loc.Get("page.history.sub");
+        }
+        else if (_view == "search" && _searchText.Trim().Length > 0)
+        {
+            var q = _searchText.Trim();
+            var n = VisibleTweaks.Count;
+            PageTitle = Loc.Get("page.search");
+            PageSubtitle = n == 1 ? Loc.Get("page.search.one", q) : Loc.Get("page.search.many", n, q);
+        }
+        else if (CurrentCategory is { } c)
+        {
+            PageTitle = c.Name;
+            PageSubtitle = c.Description;
+        }
+        if (IsReviewOpen) RebuildReview();
+        OnSelectionChanged();
+    }
 
     bool _isDark = true;
     public bool IsDark
@@ -124,13 +196,13 @@ public sealed class MainViewModel : Observable
     {
         foreach (var x in Categories) x.IsActive = false;
         CurrentCategory = null;
-        PageTitle = "Undo / History";
-        PageSubtitle = "Every run is saved on this PC before anything changes. Undo puts back what was there before, newest change first.";
+        PageTitle = Loc.Get("page.history");
+        PageSubtitle = Loc.Get("page.history.sub");
         LoadHistory();
         SetView("history");
     }
 
-    public string RunsText => Runs.Count == 1 ? "1 run" : $"{Runs.Count} runs";
+    public string RunsText => Runs.Count == 1 ? Loc.Get("runs.one") : Loc.Get("runs.many", Runs.Count);
     public bool HasNoRuns => Runs.Count == 0;
 
     void LoadHistory()
@@ -154,11 +226,11 @@ public sealed class MainViewModel : Observable
                 return;
             }
             var q = _searchText.Trim();
-            var hits = _byId.Values.Where(t => t.IsListed && !t.IsLeaveAsIs && (Has(t.Name, q) || Has(t.Summary, q) || Has(t.Description, q) || t.Tweak.Actions.Any(a => Has(Engine.Target(a), q)))).ToList();
+            var hits = _byId.Values.Where(t => t.IsListed && !t.IsLeaveAsIs && MatchesSearch(t, q)).ToList();
             foreach (var x in Categories) x.IsActive = false;
             VisibleTweaks.ReplaceAll(hits);
-            PageTitle = "Search results";
-            PageSubtitle = hits.Count == 1 ? $"1 tweak matches \"{q}\"." : $"{hits.Count} tweaks match \"{q}\".";
+            PageTitle = Loc.Get("page.search");
+            PageSubtitle = hits.Count == 1 ? Loc.Get("page.search.one", q) : Loc.Get("page.search.many", hits.Count, q);
             SetView("search");
             if (hits.Count > 0) Focus(hits[0]);
         }
@@ -166,7 +238,12 @@ public sealed class MainViewModel : Observable
 
     public bool ShowEmptySearch => _view == "search" && VisibleTweaks.Count == 0;
 
-    static bool Has(string s, string q) => s.Contains(q, StringComparison.OrdinalIgnoreCase);
+    static bool Has(string s, string q) => !string.IsNullOrEmpty(s) && s.Contains(q, StringComparison.OrdinalIgnoreCase);
+
+    static bool MatchesSearch(TweakVM t, string q) =>
+        Has(t.Name, q) || Has(t.Summary, q) || Has(t.Description, q) || Has(t.Id, q)
+        || Has(t.Tweak.Name, q) || Has(t.Tweak.Summary, q) || Has(t.Tweak.Description, q)
+        || t.Tweak.Actions.Any(a => Has(Engine.Target(a), q));
 
     // ------------------------------------------------------------------ detail pane
 
@@ -251,7 +328,7 @@ public sealed class MainViewModel : Observable
     }
 
     public int PendingCount { get; private set; }
-    public string PendingText => PendingCount == 1 ? "1 change" : $"{PendingCount} changes";
+    public string PendingText => PendingCount == 1 ? Loc.Get("pending.one") : Loc.Get("pending.many", PendingCount);
     public string PendingCategoriesText { get; private set; } = "";
 
     internal void OnSelectionChanged()
@@ -260,7 +337,7 @@ public sealed class MainViewModel : Observable
         var pending = PendingTweaks();
         PendingCount = pending.Count;
         int cats = pending.Select(t => t.Category).Distinct().Count();
-        PendingCategoriesText = cats == 0 ? "selected" : cats == 1 ? "selected in 1 category" : $"selected in {cats} categories";
+        PendingCategoriesText = cats == 0 ? Loc.Get("pending.selected") : cats == 1 ? Loc.Get("pending.oneCategory") : Loc.Get("pending.manyCategories", cats);
         foreach (var c in Categories) c.Refresh();
         Raise(nameof(PendingCount), nameof(PendingText), nameof(PendingCategoriesText));
         CommandManager.InvalidateRequerySuggested();
@@ -273,9 +350,12 @@ public sealed class MainViewModel : Observable
         get => _restorePoint;
         set { if (Set(ref _restorePoint, value)) Raise(nameof(ReviewBackupText)); }
     }
-    public string RestoreCheckLabel => BackupCopy.CheckLabel(_restoreEnabled);
-    public string RestoreCheckHint => BackupCopy.CheckHint(_restoreEnabled);
-    public string ReviewBackupText => BackupCopy.ReviewText(CreateRestorePoint, _restoreEnabled);
+    public string RestoreCheckLabel => Loc.Get(_restoreEnabled ? "backup.checkOn" : "backup.checkOff");
+    public string RestoreCheckHint => Loc.Get(_restoreEnabled ? "backup.hintOn" : "backup.hintOff");
+    public string ReviewBackupText =>
+        !CreateRestorePoint ? Loc.Get("backup.reviewNone")
+        : !_restoreEnabled ? Loc.Get("backup.reviewEnable")
+        : Loc.Get("backup.reviewOn");
 
     void RefreshRestoreState(bool setDefault = false)
     {
@@ -289,12 +369,12 @@ public sealed class MainViewModel : Observable
     bool _busy;
     public bool IsBusy { get => _busy; private set { if (Set(ref _busy, value)) CommandManager.InvalidateRequerySuggested(); } }
 
-    string _statusLine = "Checking this PC";
+    string _statusLine = "";
     public string StatusLine { get => _statusLine; private set => Set(ref _statusLine, value); }
 
     public async Task DetectAllAsync()
     {
-        StatusLine = "Checking this PC";
+        StatusLine = Loc.Get("status.checkingPc");
         var list = _byId.Values.ToList();
         var parameters = list.Where(t => t.ParameterValue is not null).ToDictionary(t => t.Id, t => t.ParameterValue!);
         var results = await Task.Run(() => _engine.DetectAll(list.Select(t => t.Tweak), parameters, parallel: true));
@@ -312,7 +392,7 @@ public sealed class MainViewModel : Observable
         }
         RefreshRestoreState();
         RefreshVisibleList();
-        StatusLine = "Already applied changes are skipped";
+        StatusLine = Loc.Get("status.skippedApplied");
         OnSelectionChanged();
     }
 
@@ -379,18 +459,26 @@ public sealed class MainViewModel : Observable
     {
         var pending = PendingTweaks();
         if (pending.Count == 0) return;
+        RebuildReview();
+        IsReviewOpen = true;
+    }
+
+    void RebuildReview()
+    {
+        var pending = PendingTweaks();
+        if (pending.Count == 0) return;
         var sum = Review.Summarize(_catalog, pending);
-        ReviewTitle = sum.Total == 1 ? "Review 1 change" : $"Review {sum.Total} changes";
-        ReviewSafe = $"{sum.Safe} Safe";
-        ReviewModerate = $"{sum.Moderate} Moderate";
-        ReviewAdvanced = $"{sum.Advanced} Advanced";
+        ReviewTitle = sum.Total == 1 ? Loc.Get("review.title.one") : Loc.Get("review.title.many", sum.Total);
+        ReviewSafe = Loc.Get("review.safe", sum.Safe);
+        ReviewModerate = Loc.Get("review.moderate", sum.Moderate);
+        ReviewAdvanced = Loc.Get("review.advanced", sum.Advanced);
         ReviewHasModerate = sum.Moderate > 0;
         ReviewHasAdvanced = sum.Advanced > 0;
-        ReviewRestart = sum.NeedRestart == 1 ? "1 needs a restart" : $"{sum.NeedRestart} need a restart";
+        ReviewRestart = sum.NeedRestart == 1 ? Loc.Get("review.restart.one") : Loc.Get("review.restart.many", sum.NeedRestart);
         ReviewHasRestart = sum.NeedRestart > 0;
-        ApplyText = sum.Total == 1 ? "Apply 1 change" : $"Apply {sum.Total} changes";
-        ReviewGroups = sum.Groups.Select((g, i) => new ReviewGroupVM(g.CategoryName, g.Tweaks.Select(t => _byId[t.Id]).ToList(), i == 0)).ToList();
-        ReviewWarnings = pending.Where(t => t.Warning is not null).Select(t => $"{t.Name}: {t.Warning}").ToList();
+        ApplyText = sum.Total == 1 ? Loc.Get("apply.one") : Loc.Get("apply.many", sum.Total);
+        ReviewGroups = sum.Groups.Select((g, i) => new ReviewGroupVM(Loc.CategoryField(g.CategoryId, "name", g.CategoryName), g.Tweaks.Select(t => _byId[t.Id]).ToList(), i == 0)).ToList();
+        ReviewWarnings = pending.Where(t => t.Warning is not null).Select(t => $"{_byId[t.Id].Name}: {_byId[t.Id].Warning}").ToList();
         Raise(nameof(ReviewTitle), nameof(ReviewSafe), nameof(ReviewModerate), nameof(ReviewAdvanced), nameof(ReviewHasModerate), nameof(ReviewHasAdvanced),
               nameof(ReviewRestart), nameof(ReviewHasRestart), nameof(ApplyText), nameof(ReviewGroups), nameof(ReviewWarnings), nameof(ReviewHasWarnings),
               nameof(ReviewBackupText), nameof(RestoreCheckLabel), nameof(RestoreCheckHint));
@@ -456,8 +544,8 @@ public sealed class MainViewModel : Observable
         IsBusy = true;
         IsResultDone = false;
         ClearResultLists();
-        ResultTitle = "Applying changes";
-        ResultText = "Please keep this window open.";
+        ResultTitle = Loc.Get("result.applying");
+        ResultText = Loc.Get("result.keepOpen");
         ProgressValue = 0;
         IsResultOpen = true;
 
@@ -476,7 +564,7 @@ public sealed class MainViewModel : Observable
             {
                 if (!restoreWasOn)
                 {
-                    ProgressText = "Turning on System Restore for the system drive.";
+                    ProgressText = Loc.Get("progress.enableRestore");
                     restoreError = await Task.Run(RestorePoint.Enable);
                     if (restoreError is null)
                     {
@@ -487,13 +575,13 @@ public sealed class MainViewModel : Observable
                 }
                 if (restoreError is null)
                 {
-                    ProgressText = "Creating a restore point. This can take a minute.";
+                    ProgressText = Loc.Get("progress.createRestore");
                     restoreError = await Task.Run(() => RestorePoint.Create($"WinBloatFree {AppVersion}, before {pending.Count} changes"));
                 }
                 if (restoreError is null) createdRestore = true;
                 else
                 {
-                    bool cont = await ConfirmAsync("Could not create a restore point", BackupCopy.CreateFailedText(restoreError), "Continue without it");
+                    bool cont = await ConfirmAsync(Loc.Get("confirm.restoreFailed"), Loc.Get("backup.createFailed", restoreError.Trim().TrimEnd('.')), Loc.Get("confirm.continueWithout"));
                     if (!cont)
                     {
                         if (enabledRestore) SaveRestoreEnableOnly(drive, restoreError);
@@ -515,7 +603,7 @@ public sealed class MainViewModel : Observable
                 {
                     _store.EnsureUniqueId(r);
                     r.RestorePointCreated = createdRestore;
-                    r.RestorePointNote = createdRestore ? null : (restoreError is not null ? "No restore point: " + restoreError : "No restore point (not requested)");
+                    r.RestorePointNote = createdRestore ? null : (restoreError is not null ? Loc.Get("history.noRestorePoint", restoreError) : Loc.Get("history.noRestoreRequested"));
                     if (enabledRestore) r.Entries.Insert(0, Engine.SystemRestoreEnabledEntry(drive));
                     first = false;
                 }
@@ -526,8 +614,8 @@ public sealed class MainViewModel : Observable
         }
         catch (Exception ex)
         {
-            ResultTitle = "Something went wrong";
-            ResultText = ex.Message + " Changes made before the problem are saved in Undo / History.";
+            ResultTitle = Loc.Get("result.wentWrong");
+            ResultText = ex.Message + " " + Loc.Get("result.applyCrashed");
             ResultNeedsRestart = false;
             IsResultDone = true;
         }
@@ -563,18 +651,18 @@ public sealed class MainViewModel : Observable
     {
         int n = r.Run.Entries.Count(e => e.Result == EntryResult.Changed && !e.Undone);
         bool apps = r.Run.Entries.Any(e => e.Result == EntryResult.Changed && !e.Undone && e.Type == ActionType.Appx);
-        Confirm($"Undo the run from {r.Title}?",
-            $"This puts back {n} saved value{(n == 1 ? "" : "s")} and settings as they were before that run." +
-            (apps ? " Removed apps cannot be put back offline. Use Get it from the Store to open the Microsoft Store page for each one." : ""),
-            "Undo", async () => await UndoAsync(r));
+        Confirm(Loc.Get("confirm.undoTitle", r.Title),
+            (n == 1 ? Loc.Get("confirm.undoBody", n) : Loc.Get("confirm.undoBody.plural", n)) +
+            (apps ? Loc.Get("confirm.undoApps") : ""),
+            Loc.Get("confirm.undo"), async () => await UndoAsync(r));
     }
 
     async Task UndoAsync(RunVM r)
     {
         IsBusy = true;
         IsResultDone = false;
-        ResultTitle = "Undoing changes";
-        ResultText = "Please keep this window open.";
+        ResultTitle = Loc.Get("result.undoing");
+        ResultText = Loc.Get("result.keepOpen");
         ProgressText = "";
         ProgressValue = 0.5;
         ClearResultLists();
@@ -583,15 +671,15 @@ public sealed class MainViewModel : Observable
         try
         {
             var rep = await Task.Run(() => { var x = _engine.Undo(r.Run); _store.Save(r.Run); return x; });
-            ResultTitle = rep.Failed == 0 ? "Undo finished" : "Undo finished, with some problems";
+            ResultTitle = rep.Failed == 0 ? Loc.Get("result.undoDone") : Loc.Get("result.undoDoneProblems");
             bool needsRestart = RunSummary.NeedsRestartAfterUndo(r.Run.Entries, id => _catalog.Find(id)?.Restart == true);
             ResultNeedsRestart = needsRestart;
-            ResultText = RunSummary.AfterUndo(rep, needsRestart);
+            ResultText = FormatAfterUndo(rep, needsRestart);
             SetResultLists(rep.Messages, storeLinks: StoreLinks.ForEntries(r.Run.Entries));
         }
         catch (Exception ex)
         {
-            ResultTitle = "Something went wrong";
+            ResultTitle = Loc.Get("result.wentWrong");
             ResultText = ex.Message;
             ResultNeedsRestart = false;
         }
@@ -613,8 +701,8 @@ public sealed class MainViewModel : Observable
         var already = run.Entries.Where(e => e.Result == EntryResult.Skipped && AppxErrors.IsAlreadyDone(0, e.Message)).ToList();
         bool needsRestart = RunSummary.NeedsRestart(run, id => _catalog.Find(id)?.Restart == true);
         ResultNeedsRestart = needsRestart;
-        ResultTitle = failed.Count == 0 ? "Done" : "Done, with some problems";
-        ResultText = RunSummary.AfterApply(run, needsRestart, RunSummary.AppRemovalPendingRestart(run));
+        ResultTitle = failed.Count == 0 ? Loc.Get("result.done") : Loc.Get("result.doneProblems");
+        ResultText = FormatAfterApply(run, needsRestart);
         SetResultLists(
             failed.Select(RunSummary.FailureLine),
             already.Count == 0 ? null : already.Select(RunSummary.AlreadyDoneLine),
@@ -633,7 +721,7 @@ public sealed class MainViewModel : Observable
             Windows = _sys.Info.FriendlyName,
             AppVersion = AppVersion,
             RestorePointCreated = false,
-            RestorePointNote = "System Restore was turned on. The restore point could not be created and no tweaks were applied: " + restoreError,
+            RestorePointNote = Loc.Get("history.noRestorePoint", restoreError),
         };
         run.Entries.Add(Engine.SystemRestoreEnabledEntry(drive));
         _store.EnsureUniqueId(run);
@@ -669,12 +757,12 @@ public sealed class MainViewModel : Observable
 
     void AskRestart()
     {
-        Confirm("Restart now?", "Save your work in other apps first.", "Restart now", () =>
+        Confirm(Loc.Get("confirm.restartTitle"), Loc.Get("confirm.restartBody"), Loc.Get("btn.restartNow"), () =>
         {
             try { SystemRestart.Reboot(); }
             catch (Exception ex)
             {
-                ResultText = "Windows could not be restarted: " + ex.Message + " You can restart from the Start menu.";
+                ResultText = Loc.Get("result.restartFailed", ex.Message);
             }
         });
     }
@@ -686,10 +774,10 @@ public sealed class MainViewModel : Observable
 
     bool _aboutOpen;
     public bool IsAboutOpen { get => _aboutOpen; set => Set(ref _aboutOpen, value); }
-    public string AboutTitle => About.Title;
-    public string AboutBody => About.Body;
-    public string AboutVersion => "Version " + AppVersion;
-    public string AboutLicense => "Open source under the MIT license";
+    public string AboutTitle => Loc.Get("about.title");
+    public string AboutBody => Loc.Get("about.body");
+    public string AboutVersion => Loc.Get("about.version", AppVersion);
+    public string AboutLicense => Loc.Get("about.license");
 
     /// <summary>
     /// Opens a link through Explorer, so the browser does not start with administrator rights.
@@ -709,6 +797,82 @@ public sealed class MainViewModel : Observable
             Process.Start(new ProcessStartInfo("explorer.exe", "\"" + dir + "\"") { UseShellExecute = false })?.Dispose();
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "WinBloatFree"); }
+    }
+
+    
+    static string FormatAfterApply(RunRecord run, bool needsRestart)
+    {
+        int skipped = run.Entries.Count(e => e.Result == EntryResult.Skipped);
+        var s = Loc.Get("summary.afterApply", run.ChangedCount, skipped, run.FailedCount);
+        var extra = RunSummary.AppRemovalPendingRestart(run) is not null ? Loc.Get("summary.appRemovalRestart") : null;
+        if (!string.IsNullOrEmpty(extra)) s += " " + extra;
+        if (needsRestart) s += Loc.Get("summary.restart");
+        else if (run.ChangedCount > 0) s += Loc.Get("summary.signOut");
+        s += Loc.Get("summary.canUndo");
+        return s;
+    }
+
+    static string FormatAfterUndo(UndoReport rep, bool needsRestart)
+    {
+        var s = Loc.Get("summary.afterUndo", rep.Restored, rep.Manual, rep.Failed);
+        if (needsRestart) s += Loc.Get("summary.restart");
+        return s;
+    }
+
+    void SaveProfile()
+    {
+        var dlg = new SaveFileDialog
+        {
+            Title = Loc.Get("profile.saveTitle"),
+            Filter = Loc.Get("profile.filter"),
+            DefaultExt = ".json",
+            FileName = "WinBloatFree-selection.json",
+            AddExtension = true,
+        };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            int? weeks = null;
+            if (_byId.TryGetValue("updates.level.pause", out var pause) && int.TryParse(pause.ParameterValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var w))
+                weeks = w;
+            SelectionProfile.FromSelection(_catalog, SelectedIds(), weeks).SaveFile(dlg.FileName);
+            StatusLine = Loc.Get("profile.saved");
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "WinBloatFree"); }
+    }
+
+    void LoadProfile()
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = Loc.Get("profile.loadTitle"),
+            Filter = Loc.Get("profile.filter"),
+            DefaultExt = ".json",
+        };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            var profile = SelectionProfile.LoadFile(dlg.FileName);
+            var resolved = profile.Resolve(_catalog, id => _byId.TryGetValue(id, out var vm) && vm.IsListed);
+            _suppress = true;
+            foreach (var t in _byId.Values) t.SetChecked(false);
+            foreach (var id in resolved.SelectedIds)
+                if (_byId.TryGetValue(id, out var vm)) vm.SetChecked(true);
+            if (resolved.PauseWeeks is int weeks && _byId.TryGetValue("updates.level.pause", out var pause))
+            {
+                var v = weeks.ToString(CultureInfo.InvariantCulture);
+                pause.SelectedOption = pause.Options.FirstOrDefault(o => o.Value == v) ?? pause.SelectedOption;
+            }
+            _suppress = false;
+            Preset = Presets.Match(_catalog, SelectedIds(), IncludeInPresets);
+            OnSelectionChanged();
+            var notes = resolved.Unknown.Select(id => Loc.Get("profile.unknown", id))
+                .Concat(resolved.NotApplicable.Select(id => Loc.Get("profile.notApplicable", id)))
+                .ToList();
+            StatusLine = Loc.Get("profile.loaded");
+            if (notes.Count > 0) MessageBox.Show(string.Join("\n", notes), "WinBloatFree");
+        }
+        catch (Exception ex) { MessageBox.Show(Loc.Get("profile.missing", ex.Message), "WinBloatFree"); }
     }
 
     // ------------------------------------------------------------------ commands
@@ -737,6 +901,8 @@ public sealed class MainViewModel : Observable
     public ICommand OpenStoreCommand { get; }
     public ICommand RefreshCommand { get; }
     public ICommand ToggleThemeCommand { get; }
+    public ICommand SaveProfileCommand { get; }
+    public ICommand LoadProfileCommand { get; }
     public ICommand RestartNowCommand { get; }
 
     /// <summary>Closes the top-most overlay. Returns false when none was open.</summary>
