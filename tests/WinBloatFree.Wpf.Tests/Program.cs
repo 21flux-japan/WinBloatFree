@@ -70,11 +70,9 @@ static class Program
                 if (errors.Count > 0)
                 {
                     Console.WriteLine("FAIL  MainWindow bindings (" + lang + "): " + errors[0]);
-                    win.Close();
                     return 1;
                 }
                 Console.WriteLine("  ok    MainWindow bindings (" + lang + ")");
-                win.Close();
             }
             Console.WriteLine("WPF binding smoke tests passed");
 
@@ -193,8 +191,6 @@ static class Screenshots
             Show("performance");
             Save(root, Path.Combine(outDir, "06-performance" + suffix + ".png"));
 
-            win.Close();
-            app.Dispatcher.Invoke(() => { }, DispatcherPriority.Background);
         }
     }
 
