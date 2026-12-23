@@ -16,6 +16,7 @@ public partial class App : Application
         MessageBox.Show(msg, "WinBloatFree", MessageBoxButton.OK, MessageBoxImage.Warning);
     internal static Action<int> ExitProcess = Environment.Exit;
     internal static int? LastShutdownCode;
+    internal static string? LastFatal;
 
     static int _fatal;
     static int _hooks;
@@ -98,6 +99,7 @@ public partial class App : Application
     /// </summary>
     internal static void Die(Exception ex, int code)
     {
+        LastFatal = ex.ToString();
         if (Interlocked.Exchange(ref _fatal, 1) != 0)
         {
             try { ExitProcess(code); } catch (Exception) { }
