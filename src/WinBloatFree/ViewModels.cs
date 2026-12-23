@@ -299,7 +299,7 @@ public sealed class ReviewGroupVM
     public string Name { get; }
     public List<TweakVM> Items { get; }
     public bool IsExpanded { get; set; }
-    public string CountText => Items.Count == 1 ? "1 change" : $"{Items.Count} changes";
+    public string CountText => Items.Count == 1 ? Loc.Get("pending.one") : Loc.Get("pending.many", Items.Count);
 }
 
 public sealed class ObservableList<T> : ObservableCollection<T>
