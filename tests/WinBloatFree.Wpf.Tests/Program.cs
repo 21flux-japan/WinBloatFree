@@ -213,7 +213,6 @@ static class Screenshots
 
     static void Save(FrameworkElement root, string path)
     {
-        App.ApplyTheme(true);
         foreach (var ex in Find<Expander>(root)) ex.IsExpanded = true;
         Layout(root);
         FillAncestorBoundLabels(root);
