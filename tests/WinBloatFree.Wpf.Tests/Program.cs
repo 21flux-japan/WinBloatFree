@@ -1,5 +1,10 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using WinBloatFree.Platform;
 using WinBloatFree;
 using WinBloatFree.Core;
 
@@ -73,6 +78,17 @@ static class Program
             }
             Console.WriteLine("WPF binding smoke tests passed");
 
+            var shotDir = Environment.GetEnvironmentVariable("WBF_SCREENSHOT_DIR");
+            if (!string.IsNullOrWhiteSpace(shotDir))
+            {
+                Screenshots.CaptureAll(app, catalog, shotDir, errors);
+                if (errors.Count > 0)
+                {
+                    Console.WriteLine("FAIL  screenshots: " + errors[0]);
+                    return 1;
+                }
+            }
+
             shown.Clear();
             exits.Clear();
             var crash = new InvalidOperationException("A TwoWay or OneWayToSource binding cannot work on the read-only property 'HistorySavedIn'");
@@ -110,6 +126,154 @@ static class Program
             try { app.Shutdown(); } catch (InvalidOperationException) { }
         }
         return code;
+    }
+}
+
+/// <summary>
+/// Renders the real main window off screen, with the real Windows state of this PC,
+/// and saves PNG screenshots of each view in English and Japanese.
+/// </summary>
+static class Screenshots
+{
+    const int Width = 1280, Height = 800, Scale = 2;
+
+    public static void CaptureAll(App app, TweakCatalog catalog, string outDir, List<string> errors)
+    {
+        Directory.CreateDirectory(outDir);
+        foreach (var lang in new[] { "en", "ja" })
+        {
+            var suffix = lang == "en" ? "" : "-ja";
+            Loc.Initialize(lang, lang);
+            var vm = new MainViewModel(new WindowsSystem(), catalog, new HistoryStore(HistoryStore.DefaultDirectory()));
+            if (vm.LanguagePreference != lang) vm.LanguagePreference = lang;
+            Loc.Initialize(lang, lang);
+            vm.IsDark = true;
+            App.ApplyTheme(true);
+
+            WaitFor(vm.DetectAllAsync());
+            SeedHistory();
+
+            var win = new MainWindow { DataContext = vm };
+            var root = (FrameworkElement)win.Content;
+            root.DataContext = vm;
+            if (root is Panel panel) panel.Background = win.Background;
+            Layout(root);
+
+            void Show(string id)
+            {
+                var c = vm.Categories.First(x => x.Id == id);
+                vm.SelectCategoryCommand.Execute(c);
+            }
+
+            Show("telemetry");
+            Save(root, Path.Combine(outDir, "01-main" + suffix + ".png"));
+
+            Show("updates");
+            Save(root, Path.Combine(outDir, "02-updates" + suffix + ".png"));
+
+            Show("telemetry");
+            if (vm.OpenReviewCommand.CanExecute(null)) vm.OpenReviewCommand.Execute(null);
+            else throw new InvalidOperationException("Review could not be opened (" + lang + ").");
+            Save(root, Path.Combine(outDir, "03-review" + suffix + ".png"));
+            vm.CloseReviewCommand.Execute(null);
+
+            vm.ShowHistoryCommand.Execute(null);
+            Layout(root);
+            foreach (var ex in Find<Expander>(root)) ex.IsExpanded = true;
+            Save(root, Path.Combine(outDir, "04-history" + suffix + ".png"));
+
+            Show("telemetry");
+            vm.OpenAboutCommand.Execute(null);
+            Save(root, Path.Combine(outDir, "05-about" + suffix + ".png"));
+            vm.CloseAboutCommand.Execute(null);
+
+            Show("performance");
+            Save(root, Path.Combine(outDir, "06-performance" + suffix + ".png"));
+
+            win.Close();
+            app.Dispatcher.Invoke(() => { }, DispatcherPriority.Background);
+        }
+    }
+
+    static void Layout(FrameworkElement root)
+    {
+        root.Measure(new Size(Width, Height));
+        root.Arrange(new Rect(0, 0, Width, Height));
+        root.UpdateLayout();
+        root.Dispatcher.Invoke(() => { }, DispatcherPriority.Loaded);
+        root.UpdateLayout();
+    }
+
+    static void Save(FrameworkElement root, string path)
+    {
+        Layout(root);
+        var bmp = new RenderTargetBitmap(Width * Scale, Height * Scale, 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
+        bmp.Render(root);
+        // Fail on a blank or nearly blank capture.
+        var pixels = new byte[Width * Scale * Height * Scale * 4];
+        bmp.CopyPixels(pixels, Width * Scale * 4, 0);
+        var colors = new HashSet<int>();
+        for (int i = 0; i < pixels.Length && colors.Count < 50; i += 4 * 37)
+            colors.Add(pixels[i] | (pixels[i + 1] << 8) | (pixels[i + 2] << 16));
+        if (colors.Count < 20) throw new InvalidOperationException("Screenshot looks blank: " + Path.GetFileName(path));
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bmp));
+        using var fs = File.Create(path);
+        encoder.Save(fs);
+        Console.WriteLine("  ok    screenshot " + Path.GetFileName(path) + " (" + colors.Count + "+ colors)");
+        Console.Out.Flush();
+    }
+
+    static void WaitFor(Task task)
+    {
+        var frame = new DispatcherFrame();
+        task.ContinueWith(_ => frame.Continue = false, TaskScheduler.Default);
+        if (!task.IsCompleted) Dispatcher.PushFrame(frame);
+        task.GetAwaiter().GetResult();
+    }
+
+    static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject
+    {
+        int n = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < n; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T t) yield return t;
+            foreach (var x in Find<T>(child)) yield return x;
+        }
+    }
+
+    /// <summary>Adds one finished sample run if this PC has no history yet, so the History view is not empty.</summary>
+    static void SeedHistory()
+    {
+        var store = new HistoryStore(HistoryStore.DefaultDirectory());
+        if (store.LoadAll().Count > 0) return;
+        var started = new DateTimeOffset(2026, 12, 20, 14, 12, 0, TimeSpan.FromHours(9));
+        var run = new RunRecord
+        {
+            Id = started.ToString("yyyyMMdd-HHmmss"),
+            StartedAt = started,
+            FinishedAt = started.AddSeconds(40),
+            Windows = "Windows 11",
+            AppVersion = MainViewModel.AppVersion,
+            RestorePointCreated = true,
+            TweakIds = new List<string> { "telemetry.diagnostic-data", "telemetry.diagtrack", "apps.bing-news", "copilot.app", "performance.hags" },
+        };
+        run.Entries.Add(new BackupEntry { TweakId = "telemetry.diagnostic-data", TweakName = "Disable diagnostic data", Type = ActionType.Registry, Target = @"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection", Result = EntryResult.Changed });
+        run.Entries.Add(new BackupEntry { TweakId = "telemetry.diagtrack", TweakName = "Disable Connected User Experiences and Telemetry", Type = ActionType.Service, Target = "Service: DiagTrack. Startup type: Automatic -> Disabled", Result = EntryResult.Changed });
+        run.Entries.Add(new BackupEntry
+        {
+            TweakId = "apps.bing-news", TweakName = "Remove Microsoft News", Type = ActionType.Appx, Target = "Removed for all users", Result = EntryResult.Changed,
+            PreviousAppx = new AppxSnapshot(true, false, new[] { "Microsoft.BingNews" }, new[] { "Microsoft.BingNews_8wekyb3d8bbwe" }),
+        });
+        run.Entries.Add(new BackupEntry
+        {
+            TweakId = "copilot.app", TweakName = "Remove the Copilot app", Type = ActionType.Appx, Target = "Removed for all users", Result = EntryResult.Changed,
+            PreviousAppx = new AppxSnapshot(true, false, new[] { "Microsoft.Copilot" }, new[] { "Microsoft.Copilot_8wekyb3d8bbwe" }),
+        });
+        run.Entries.Add(new BackupEntry { TweakId = "performance.hags", TweakName = "Turn off hardware-accelerated GPU scheduling", Type = ActionType.Registry, Target = @"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers HwSchMode: 2 -> 1", Result = EntryResult.Changed });
+        store.Save(run);
     }
 }
 

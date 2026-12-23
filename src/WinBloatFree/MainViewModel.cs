@@ -11,7 +11,7 @@ namespace WinBloatFree;
 
 public sealed class MainViewModel : Observable
 {
-    public const string AppVersion = "0.1.7";
+    public const string AppVersion = "1.0.0";
     public const string RepoUrl = "https://github.com/21flux-japan/WinBloatFree";
     public const string SiteUrl = About.SiteUrl;
 

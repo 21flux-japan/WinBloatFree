@@ -2,7 +2,7 @@
   <PropertyGroup>
     <LangVersion>12</LangVersion>
     <Deterministic>true</Deterministic>
-    <!-- Keep ProductVersion equal to Version so SignPath metadata checks stay stable. -->
+    <!-- Keep ProductVersion equal to Version. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- No symbol files in Release output; the exe stays one file. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
