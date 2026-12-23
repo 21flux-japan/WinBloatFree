@@ -147,8 +147,7 @@ static class Screenshots
             var vm = new MainViewModel(new WindowsSystem(), catalog, new HistoryStore(HistoryStore.DefaultDirectory()));
             if (vm.LanguagePreference != lang) vm.LanguagePreference = lang;
             Loc.Initialize(lang, lang);
-            vm.IsDark = true;
-            App.ApplyTheme(true);
+            // The app starts with the dark theme loaded from App.xaml.
 
             WaitFor(vm.DetectAllAsync());
             SeedHistory();
