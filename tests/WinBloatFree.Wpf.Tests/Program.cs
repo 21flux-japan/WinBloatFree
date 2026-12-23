@@ -184,7 +184,10 @@ static class Screenshots
             Show("telemetry");
             if (vm.OpenReviewCommand.CanExecute(null)) vm.OpenReviewCommand.Execute(null);
             else throw new InvalidOperationException("Review could not be opened (" + lang + ").");
+            Layout(root);
+            DumpReview(root);
             Save(root, Path.Combine(outDir, "03-review" + suffix + ".png"));
+            DumpReview(root);
             vm.CloseReviewCommand.Execute(null);
 
             UseDarkTheme();
@@ -257,6 +260,30 @@ static class Screenshots
             if (FindAncestor<Expander>(tb) is not null && FindAncestor<ScrollViewer>(tb) is ScrollViewer sv && sv.Visibility == Visibility.Visible && IsHistoryScroll(sv)) tb.Text = details;
         }
     }
+
+    static void DumpReview(DependencyObject root)
+    {
+        foreach (var ic in Find<ItemsControl>(root))
+        {
+            if (ic.ItemsSource is not System.Collections.IEnumerable src) continue;
+            var items = src.Cast<object>().ToList();
+            if (items.Count == 0 || items[0].GetType().Name is not ("ReviewGroup" or "ReviewItem")) continue;
+            Console.WriteLine($"  review dump: {ic.GetType().Name} src={items.Count} items={ic.Items.Count} containers={ic.ItemContainerGenerator.Items.Count} vis={ic.IsVisible} size={ic.ActualWidth}x{ic.ActualHeight} children={VisualTreeHelper.GetChildrenCount(ic)}");
+            foreach (var g in items.Take(3))
+                Console.WriteLine("    group " + string.Join(" ", g.GetType().GetProperties().Where(pr => pr.PropertyType == typeof(string) || pr.PropertyType == typeof(bool)).Select(pr => pr.Name + "=" + pr.GetValue(g))));
+        }
+        foreach (var ex in Find<Expander>(root).Take(6))
+            Console.WriteLine($"  expander expanded={ex.IsExpanded} vis={ex.IsVisible} size={ex.ActualWidth}x{ex.ActualHeight} header={Describe(ex.Header)}");
+        Console.Out.Flush();
+    }
+
+    static string Describe(object? o) => o switch
+    {
+        null => "null",
+        string s => s,
+        TextBlock tb => "TextBlock '" + tb.Text + "' inlines=" + tb.Inlines.Count + " fg=" + tb.Foreground + " vis=" + tb.Visibility,
+        _ => o.GetType().Name,
+    };
 
     static void UseDarkTheme() => App.ApplyTheme(true);
 
