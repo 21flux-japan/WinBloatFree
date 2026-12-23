@@ -164,7 +164,7 @@ static class Screenshots
             var win = new MainWindow { DataContext = vm };
             var root = (FrameworkElement)win.Content;
             root.DataContext = vm;
-            if (root is Panel panel) panel.Background = win.Background;
+            if (root is Panel panel) panel.SetResourceReference(Panel.BackgroundProperty, "WindowBackground");
             Layout(root);
             Console.WriteLine("  screenshots: window ready"); Console.Out.Flush();
 
@@ -214,6 +214,7 @@ static class Screenshots
     static void Save(FrameworkElement root, string path)
     {
         App.ApplyTheme(true);
+        foreach (var ex in Find<Expander>(root)) ex.IsExpanded = true;
         Layout(root);
         FillAncestorBoundLabels(root);
         Layout(root);
@@ -244,7 +245,8 @@ static class Screenshots
         {
             if (b.Content is not null && !(b.Content is string s && s.Length == 0)) continue;
             var tip = b.ToolTip as string;
-            b.Content = tip is not null && tip.StartsWith("ms-windows-store:", StringComparison.OrdinalIgnoreCase) ? store : undo;
+            if (tip is not null && tip.StartsWith("ms-windows-store:", StringComparison.OrdinalIgnoreCase)) b.Content = store;
+            else if (FindAncestor<ScrollViewer>(b) is ScrollViewer sv && sv.Visibility == Visibility.Visible && IsHistoryScroll(sv)) b.Content = undo;
         }
         foreach (var tb in Find<TextBlock>(root))
         {
@@ -252,6 +254,9 @@ static class Screenshots
             if (FindAncestor<Expander>(tb) is not null) tb.Text = details;
         }
     }
+
+    // The history list is the only ScrollViewer whose items contain an "Undo this run" button.
+    static bool IsHistoryScroll(ScrollViewer sv) => sv.Name.Length == 0 && Find<Expander>(sv).Any();
 
     static T? FindAncestor<T>(DependencyObject start) where T : DependencyObject
     {
