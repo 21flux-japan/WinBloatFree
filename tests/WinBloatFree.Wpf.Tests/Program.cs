@@ -157,21 +157,16 @@ static class Screenshots
             Console.WriteLine("  screenshots: last fatal " + (App.LastFatal ?? "none")); Console.Out.Flush();
             SeedHistory();
 
-            // Show the window off screen so templates and ancestor bindings (Window) resolve,
-            // which is needed for the History buttons and the Details header.
-            var win = new MainWindow
-            {
-                DataContext = vm,
-                ShowInTaskbar = false,
-                ShowActivated = false,
-                WindowStartupLocation = WindowStartupLocation.Manual,
-                Left = -20000,
-                Top = -20000,
-            };
-            win.Show();
-            Console.WriteLine("  screenshots: window shown"); Console.Out.Flush();
+            // Do not Show(): a shown window on the runner laid out smaller and transparent.
+            // Render the window content instead. Bindings that look up the Window ancestor
+            // (History buttons and the Details header) do not resolve then, so fill those
+            // labels with the same localized strings afterwards.
+            var win = new MainWindow { DataContext = vm };
             var root = (FrameworkElement)win.Content;
+            root.DataContext = vm;
+            if (root is Panel panel) panel.Background = win.Background;
             Layout(root);
+            Console.WriteLine("  screenshots: window ready"); Console.Out.Flush();
 
             void Show(string id)
             {
@@ -218,6 +213,9 @@ static class Screenshots
 
     static void Save(FrameworkElement root, string path)
     {
+        App.ApplyTheme(true);
+        Layout(root);
+        FillAncestorBoundLabels(root);
         Layout(root);
         var bmp = new RenderTargetBitmap(Width * Scale, Height * Scale, 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
         bmp.Render(root);
@@ -235,6 +233,35 @@ static class Screenshots
         encoder.Save(fs);
         Console.WriteLine("  ok    screenshot " + Path.GetFileName(path) + " (" + colors.Count + "+ colors)");
         Console.Out.Flush();
+    }
+
+    static void FillAncestorBoundLabels(FrameworkElement root)
+    {
+        var undo = Loc.Get("btn.undoThisRun");
+        var store = Loc.Get("btn.getFromStore");
+        var details = Loc.Get("label.details");
+        foreach (var b in Find<Button>(root))
+        {
+            if (b.Content is not null && !(b.Content is string s && s.Length == 0)) continue;
+            var tip = b.ToolTip as string;
+            b.Content = tip is not null && tip.StartsWith("ms-windows-store:", StringComparison.OrdinalIgnoreCase) ? store : undo;
+        }
+        foreach (var tb in Find<TextBlock>(root))
+        {
+            if (!string.IsNullOrEmpty(tb.Text)) continue;
+            if (FindAncestor<Expander>(tb) is not null) tb.Text = details;
+        }
+    }
+
+    static T? FindAncestor<T>(DependencyObject start) where T : DependencyObject
+    {
+        var current = LogicalTreeHelper.GetParent(start) ?? VisualTreeHelper.GetParent(start);
+        while (current is not null)
+        {
+            if (current is T match) return match;
+            current = LogicalTreeHelper.GetParent(current) ?? VisualTreeHelper.GetParent(current);
+        }
+        return null;
     }
 
     static void WaitFor(Task task)
