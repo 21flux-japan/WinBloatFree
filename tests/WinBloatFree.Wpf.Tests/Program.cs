@@ -146,20 +146,31 @@ static class Screenshots
             var vm = new MainViewModel(new WindowsSystem(), catalog, new HistoryStore(HistoryStore.DefaultDirectory()));
             if (vm.LanguagePreference != lang) vm.LanguagePreference = lang;
             Loc.Initialize(lang, lang);
-            // The app starts with the dark theme loaded from App.xaml.
+            vm.IsDark = true;
+            App.ApplyTheme(true);
 
             Console.WriteLine("  screenshots: detecting (" + lang + ")"); Console.Out.Flush();
             WaitFor(vm.DetectAllAsync());
+            vm.SetPresetCommand.Execute("Recommended");
             Console.WriteLine("  screenshots: detected"); Console.Out.Flush();
             Console.WriteLine("  screenshots: last shutdown code " + (App.LastShutdownCode?.ToString() ?? "none")); Console.Out.Flush();
             Console.WriteLine("  screenshots: last fatal " + (App.LastFatal ?? "none")); Console.Out.Flush();
             SeedHistory();
 
-            var win = new MainWindow { DataContext = vm };
-            Console.WriteLine("  screenshots: window created"); Console.Out.Flush();
+            // Show the window off screen so templates and ancestor bindings (Window) resolve,
+            // which is needed for the History buttons and the Details header.
+            var win = new MainWindow
+            {
+                DataContext = vm,
+                ShowInTaskbar = false,
+                ShowActivated = false,
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -20000,
+                Top = -20000,
+            };
+            win.Show();
+            Console.WriteLine("  screenshots: window shown"); Console.Out.Flush();
             var root = (FrameworkElement)win.Content;
-            root.DataContext = vm;
-            if (root is Panel panel) panel.Background = win.Background;
             Layout(root);
 
             void Show(string id)
@@ -250,7 +261,7 @@ static class Screenshots
     {
         var store = new HistoryStore(HistoryStore.DefaultDirectory());
         if (store.LoadAll().Count > 0) return;
-        var started = new DateTimeOffset(2026, 12, 20, 14, 12, 0, TimeSpan.FromHours(9));
+        var started = new DateTimeOffset(2026, 12, 20, 14, 12, 0, TimeSpan.Zero);
         var run = new RunRecord
         {
             Id = started.ToString("yyyyMMdd-HHmmss"),
