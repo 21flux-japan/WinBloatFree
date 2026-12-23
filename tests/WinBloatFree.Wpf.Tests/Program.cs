@@ -146,8 +146,6 @@ static class Screenshots
             var vm = new MainViewModel(new WindowsSystem(), catalog, new HistoryStore(HistoryStore.DefaultDirectory()));
             if (vm.LanguagePreference != lang) vm.LanguagePreference = lang;
             Loc.Initialize(lang, lang);
-            vm.IsDark = true;
-            App.ApplyTheme(true);
 
             Console.WriteLine("  screenshots: detecting (" + lang + ")"); Console.Out.Flush();
             WaitFor(vm.DetectAllAsync());
@@ -174,28 +172,34 @@ static class Screenshots
                 vm.SelectCategoryCommand.Execute(c);
             }
 
+            UseDarkTheme();
             Show("telemetry");
             Save(root, Path.Combine(outDir, "01-main" + suffix + ".png"));
 
+            UseDarkTheme();
             Show("updates");
             Save(root, Path.Combine(outDir, "02-updates" + suffix + ".png"));
 
+            UseDarkTheme();
             Show("telemetry");
             if (vm.OpenReviewCommand.CanExecute(null)) vm.OpenReviewCommand.Execute(null);
             else throw new InvalidOperationException("Review could not be opened (" + lang + ").");
             Save(root, Path.Combine(outDir, "03-review" + suffix + ".png"));
             vm.CloseReviewCommand.Execute(null);
 
+            UseDarkTheme();
             vm.ShowHistoryCommand.Execute(null);
             Layout(root);
             foreach (var ex in Find<Expander>(root)) ex.IsExpanded = true;
             Save(root, Path.Combine(outDir, "04-history" + suffix + ".png"));
 
+            UseDarkTheme();
             Show("telemetry");
             vm.OpenAboutCommand.Execute(null);
             Save(root, Path.Combine(outDir, "05-about" + suffix + ".png"));
             vm.CloseAboutCommand.Execute(null);
 
+            UseDarkTheme();
             Show("performance");
             Save(root, Path.Combine(outDir, "06-performance" + suffix + ".png"));
 
@@ -250,9 +254,11 @@ static class Screenshots
         foreach (var tb in Find<TextBlock>(root))
         {
             if (!string.IsNullOrEmpty(tb.Text)) continue;
-            if (FindAncestor<Expander>(tb) is not null) tb.Text = details;
+            if (FindAncestor<Expander>(tb) is not null && FindAncestor<ScrollViewer>(tb) is ScrollViewer sv && sv.Visibility == Visibility.Visible && IsHistoryScroll(sv)) tb.Text = details;
         }
     }
+
+    static void UseDarkTheme() => App.ApplyTheme(true);
 
     // The history list is the only ScrollViewer whose items contain an "Undo this run" button.
     static bool IsHistoryScroll(ScrollViewer sv) => sv.Name.Length == 0 && Find<Expander>(sv).Any();
