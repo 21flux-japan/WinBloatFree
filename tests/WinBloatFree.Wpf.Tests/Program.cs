@@ -151,6 +151,7 @@ static class Screenshots
             Console.WriteLine("  screenshots: detecting (" + lang + ")"); Console.Out.Flush();
             WaitFor(vm.DetectAllAsync());
             Console.WriteLine("  screenshots: detected"); Console.Out.Flush();
+            Console.WriteLine("  screenshots: last shutdown code " + (App.LastShutdownCode?.ToString() ?? "none")); Console.Out.Flush();
             SeedHistory();
 
             var win = new MainWindow { DataContext = vm };
