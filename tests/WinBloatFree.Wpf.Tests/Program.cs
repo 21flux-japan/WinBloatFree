@@ -184,6 +184,8 @@ static class Screenshots
             Show("telemetry");
             if (vm.OpenReviewCommand.CanExecute(null)) vm.OpenReviewCommand.Execute(null);
             else throw new InvalidOperationException("Review could not be opened (" + lang + ").");
+            // Lay out the dialog first so the group expander templates exist before Save expands them.
+            Layout(root);
             Save(root, Path.Combine(outDir, "03-review" + suffix + ".png"));
             vm.CloseReviewCommand.Execute(null);
 
