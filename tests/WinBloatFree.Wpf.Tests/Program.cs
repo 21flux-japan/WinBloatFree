@@ -259,7 +259,8 @@ static class Screenshots
             // Only the plain header of a History entry should get the "Details" label.
             if (!string.IsNullOrEmpty(tb.Text) || tb.Inlines.Count > 0) continue;
             if (tb.DataContext is ReviewGroupVM) continue;
-            if (FindAncestor<Expander>(tb) is not null && FindAncestor<ScrollViewer>(tb) is ScrollViewer sv && sv.Visibility == Visibility.Visible && IsHistoryScroll(sv)) tb.Text = details;
+            // Only the header itself, never other empty labels inside the expander (such as "Restart").
+            if (FindAncestor<Expander>(tb) is Expander ex && ReferenceEquals(ex.Header, tb) && FindAncestor<ScrollViewer>(tb) is ScrollViewer sv && sv.Visibility == Visibility.Visible && IsHistoryScroll(sv)) tb.Text = details;
         }
     }
 
