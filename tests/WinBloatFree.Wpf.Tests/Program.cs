@@ -159,24 +159,12 @@ static class Screenshots
             // Render the window content instead. Bindings that look up the Window ancestor
             // (History buttons and the Details header) do not resolve then, so fill those
             // labels with the same localized strings afterwards.
-            // Show on screen so item templates inside the review dialog are realized.
-            // The window content is still rendered directly, so nothing depends on the desktop.
-            var win = new MainWindow
-            {
-                DataContext = vm,
-                ShowInTaskbar = false,
-                ShowActivated = false,
-                WindowStartupLocation = WindowStartupLocation.Manual,
-                Left = 0,
-                Top = 0,
-                Width = Width,
-                Height = Height,
-            };
-            win.Show();
+            var win = new MainWindow { DataContext = vm };
             var root = (FrameworkElement)win.Content;
+            root.DataContext = vm;
             if (root is Panel panel) panel.SetResourceReference(Panel.BackgroundProperty, "WindowBackground");
             Layout(root);
-            Console.WriteLine("  screenshots: window shown " + root.ActualWidth + "x" + root.ActualHeight); Console.Out.Flush();
+            Console.WriteLine("  screenshots: window ready"); Console.Out.Flush();
 
             void Show(string id)
             {
