@@ -32,7 +32,7 @@ Or, in PowerShell run as administrator:
 irm https://winbloatfree.21flux.com/install.ps1 | iex
 ```
 
-That command loads `install.ps1` from the 21 FLUX site. The script then gets the newest GitHub release (including test versions), checks it against the published SHA256 file, and starts the exe. The script source is in this repository ([`install.ps1`](install.ps1)). If you prefer to load it from GitHub:
+That command loads `install.ps1` from the 21 FLUX site. The script then gets the newest GitHub release, checks it against the published SHA256 file, and starts the exe. The script source is in this repository ([`install.ps1`](install.ps1)). If you prefer to load it from GitHub:
 
 ```
 irm https://raw.githubusercontent.com/21flux-japan/WinBloatFree/main/install.ps1 | iex
