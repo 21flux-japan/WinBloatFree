@@ -160,7 +160,7 @@ public partial class App : Application
     {
         if (Current is null) return;
         var dicts = Current.Resources.MergedDictionaries;
-        var theme = new ResourceDictionary { Source = new Uri(dark ? "Themes/Dark.xaml" : "Themes/Light.xaml", UriKind.Relative) };
+        var theme = new ResourceDictionary { Source = new Uri("pack://application:,,,/WinBloatFree;component/" + (dark ? "Themes/Dark.xaml" : "Themes/Light.xaml"), UriKind.Absolute) };
         dicts[0] = theme;
         if (Current.MainWindow is MainWindow w) w.UpdateDarkTitleBar(dark);
     }
