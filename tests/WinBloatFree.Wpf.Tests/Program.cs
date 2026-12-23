@@ -116,6 +116,7 @@ static class Program
         catch (Exception ex)
         {
             Console.WriteLine("FAIL  " + ex.GetType().Name + ": " + ex.Message);
+            Console.WriteLine(ex.StackTrace);
             for (var inner = ex.InnerException; inner != null; inner = inner.InnerException)
                 Console.WriteLine("  " + inner.GetType().Name + ": " + inner.Message);
             code = 1;
@@ -149,10 +150,13 @@ static class Screenshots
             Loc.Initialize(lang, lang);
             // The app starts with the dark theme loaded from App.xaml.
 
+            Console.WriteLine("  screenshots: detecting (" + lang + ")"); Console.Out.Flush();
             WaitFor(vm.DetectAllAsync());
+            Console.WriteLine("  screenshots: detected"); Console.Out.Flush();
             SeedHistory();
 
             var win = new MainWindow { DataContext = vm };
+            Console.WriteLine("  screenshots: window created"); Console.Out.Flush();
             var root = (FrameworkElement)win.Content;
             root.DataContext = vm;
             if (root is Panel panel) panel.Background = win.Background;
